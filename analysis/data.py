@@ -73,6 +73,9 @@ def series(kind, code, field, hours):
 def gauges(hours, min_frac=0.0):
     """(meta, matrix hours x stations) of Han-basin rain gauges, mm per hour."""
     meta = station_info("rf")
+    if meta.empty:
+        return pd.DataFrame(columns=["code", "lat_dd", "lon_dd", "whole_mm", "avail"]), \
+            np.zeros((len(hours), 0), np.float32)
     cols, keep = [], []
     for i, r in meta.iterrows():
         s = series("rf", r["code"], "rf", hours)

@@ -88,10 +88,14 @@ for _, s in st.iterrows():
     cross = [t for t in range(24, len(hours)) if above[t] and np.isfinite(stage[t - 24:t]).all()
              and not above[t - 24:t].any() and (hours[t] - hours[t - 24]) == pd.Timedelta(hours=24)]
     rows.append({"code": s.code, "name": s.obsnm, "cls": s.cls, "area": s.area, "up_area": c["up_area_km2"],
-                 "n_gauges_inside": int(inside.sum()), "cells": ncell, "n_events": len(cross),
+                 "n_gauges_inside": int(inside.sum()), "cells": ncell, "n_crossings": len(cross),
                  "stage_avail": float(np.isfinite(stage).mean())})
     roll = {k: pd.Series(v).rolling(3, min_periods=3).sum().values for k, v in rain.items()}
     for t in cross:
+        # every map must have data over the event's 24 h, so all maps are scored on the same
+        # events (gauges are scored where the basin has gauges with data)
+        if not all(np.isfinite(rain[k][t - 24:t + 1]).all() for k in SOURCES[1:]):
+            continue
         lo = t - 24 + int(np.nanargmin(stage[t - 24:t]))
         ev = {"code": s.code, "cls": s.cls, "hour": str(hours[t]), "onset_lead_h": t - (lo + 1)}
         for k in SOURCES:
@@ -100,7 +104,10 @@ for _, s in st.iterrows():
                 hit = np.where(w >= X)[0]
                 ev[f"{k}_{X}"] = (24 - int(hit[0])) if hit.size else None
         events.append(ev)
-    # false alarms: trigger episodes with no crossing in the next 24 h
+    # false alarms: trigger episodes with no crossing in the next 24 h, counted only on hours
+    # where every map has data (so a map is not credited for hours it was missing)
+    avail = np.all([np.isfinite(rain[k]) for k in SOURCES[1:]], axis=0)
+    roll = {k: np.where(avail, v, np.nan) for k, v in roll.items()}
     for k in SOURCES:
         for X in XS:
             trig = np.where((roll[k] >= X) & ~(np.roll(roll[k], 1) >= X))[0]

@@ -133,7 +133,9 @@ def main(argv=None):
         if a.years:
             ds = [d for d in ds if d.year in {int(y) for y in a.years.split(",")}]
         days = [pd.Timestamp("2022-08-08")] + [d for d in ds if d != pd.Timestamp("2022-08-08")]
-    todo = [d for d in days if not (out / f"{d:%Y%m%d}.npy").exists()]
+    # a file cut short by a crash (seen once after a PC restart) is pulled again
+    todo = [d for d in days if not (out / f"{d:%Y%m%d}.npy").exists()
+            or (out / f"{d:%Y%m%d}.npy").stat().st_size < 400_000]
     print(f"{a.product}: {len(days)} days, {len(todo)} to pull", flush=True)
     s = Session()
     t0 = time.time()
