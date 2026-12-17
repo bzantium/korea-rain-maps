@@ -67,3 +67,7 @@
 - **ERA5** 2021-2025 JJAS pulled (615 UTC days, 8 min); the byte-range path matched a real
   netCDF reader on one day per year (max 9.4e-07 mm). **PARDIG NRT** Korea box hourly KST
   pulled in 46 s (stamps complete, 0 NaN, max 75.0 mm/h, the documented cap).
+- **Second interruption (about 08:20 KST):** session handoff stopped the pulls. State at restart:
+  IMERG about 310 of 372 days per product, stage hourly for the 40 stations done (360 files),
+  gauge metadata 236 of 255. Restarted through `~/.local/bin/heavy`. GES DISC answered HTTP 500
+  at restart, so IMERG now runs from `scripts/pull_imerg.sh`, which retries every 10 minutes.
