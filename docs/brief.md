@@ -10,12 +10,15 @@
 - **Reader:** developers and data people in or around Korea who need rainfall data (hydrology,
   mobility, insurance, agriculture, disaster apps) and have heard of Google's new open AI weather
   datasets but not used them; they know what a rain map is, not what CSI is.
-- **Promise (to be confirmed by E1-E3):** Google DeepMind's free PARDIG map sees Korean hourly rain
-  better than the free alternatives at the intensities that matter, tells you a river is about to
-  rise early enough to act on a mid-sized basin, and three tips (neighbourhood max, KST hours, the
-  right PARDIG for your period) get the most out of it.
-- **Main question:** If you need a free rain map for Korea today, which one should you use, and
-  how much should you trust its heavy-rain numbers?
+- **Promise (to be confirmed by E1-E3):** among the free global rain maps (satellite, AI,
+  reanalysis), Google DeepMind's PARDIG sees Korean hourly rain best at the intensities that
+  matter, including the years it was not trained on, tells you a mid-sized river is about to rise
+  with hours to spare even after its publishing delay, and three tips (neighbourhood max, KST
+  hours, the right PARDIG for your period) get the most out of it. Inside Korea, KMA radar is the
+  fine-grained live map; one line says so and says what PARDIG adds (global, gap-free, 15-min,
+  history to 2016 and LR to 1999, one open bucket, CC BY).
+- **Main question:** If you need a free global rain map that works for Korea, which one should
+  you use, and how much should you trust its heavy-rain numbers?
 - **Prior work:**
   - PARDIG paper, Shalev et al. 2026 (https://arxiv.org/html/2611.13941): CSI against JMA
     Radar-AMeDAS over Kyushu, PARDIG-NRT / IMERG Final / Early 0.51 / 0.37 / 0.34 at 1 mm/h,
@@ -59,17 +62,24 @@
   and the reader leaves with "use this one, this way". Tone is the showcase tone of the Seoul NB3
   post: upbeat, tips not critique, caveats short; verification lives in the repo.
 - **Hypotheses:**
-  - H1: PARDIG NRT has a higher CSI than IMERG Final, IMERG Early and ERA5 at 1 and 10 mm/h
-    (false if IMERG Final's CSI is equal or higher at either threshold, bootstrap CI over days).
-  - H2: all maps understate heavy hourly rain at a gauge; PARDIG by a median factor 2-3.5 at gauge
-    hours >= 30 mm/h, and less than IMERG and ERA5 (false if PARDIG's ratio is outside 1.5-4, or
-    not the smallest of the four).
+  - H1: PARDIG NRT has a higher CSI than IMERG Final, IMERG Early and ERA5 at 1 and 10 mm/h, on
+    the held-out years 2024-2025 and on 2021-2023 (false if IMERG Final's CSI is equal or higher
+    at either threshold on 2024-2025, bootstrap CI over days; ETS checked alongside).
+  - H2: beyond what any 10 km map loses at a point, PARDIG understates heavy hourly rain less than
+    IMERG and ERA5. Measured as each product's median gauge/product ratio at gauge hours
+    >= 30 mm/h divided by the same ratio for a second gauge in the same cell (the floor a perfect
+    cell would show). False if PARDIG's excess ratio is not the smallest of the three satellite
+    and AI products, or if PARDIG's raw ratio falls outside 1.5-4 (the "2-3.5x" figure has no
+    published source; this measures it).
   - H3: IMERG and ERA5 misplace the diurnal peak by >= 2 h; PARDIG within 1 h (repo).
-  - H4: for basins whose stage peaks more than about 6 h after the basin rain, PARDIG flags the
-    rise before it happens even after its latency; for small urban streams (peak < 3 h) no map
-    can, only gauges (false if PARDIG's median lead after latency is <= 0 h on the large basins).
-  - H5: latency ranking PARDIG NRT (2-8 h) vs IMERG Early (about 4 h) vs ERA5 (days to months) vs
-    IMERG Final (about 3.5 months) holds over a week of sampling.
+  - H4: on basins whose stage crosses its 관심 level more than about 6 h after the basin rain
+    trigger (pre-registered grid 10/20/30 mm per 3 h), PARDIG's lead after its publishing delay
+    is above zero and not shorter than IMERG Early's; on small urban streams only real-time gauges
+    lead. False if PARDIG's median lead after latency is <= 0 h on those basins, or if PARDIG
+    minus IMERG Early lead has a CI entirely below zero.
+  - H5: PARDIG NRT's newest frame is about as fresh as IMERG Early's (paired samples, median
+    difference with range); ERA5 runs days to months behind and IMERG Final V07 half-hourly
+    stops at 2025-09-30 on GES DISC today.
 - **Structure:**
 
   | part | section | job | words |
@@ -82,7 +92,22 @@
   | guide | When to use which | latency table, three tips, code to read one station in 0.5 s | 400 |
   | close | What's next, Further reading | WeatherNext 3 trained on PARDIG as the next step; links | 200 |
 
-- **One post or a series:** one post.
+- **One post or a series:** one post, with a merge fallback (owner, 2026-12-18). Decided after
+  Phase 2 round 1, on the Han-basin first pass (keyless WAMIS gauges and stage, expected about a
+  day after Gate A, before 2026-12-21) and confirmed with the KMA nationwide pull if the key has
+  arrived:
+  - **Separate post** if both hold: (a) on held-out 2024-2025, PARDIG NRT's CSI beats IMERG Final
+    at 1 or 10 mm/h with a bootstrap CI clear of zero, or E2 shows a heavy-rain story beyond the
+    paper (excess over the gauge-pair floor clearly smaller than IMERG's); and (b) E3 has at
+    least 15 관심 crossings on non-dam-regulated stations, with at least one basin class where
+    PARDIG's median lead after latency is above zero.
+  - **Merge** if (a) only repeats the paper's ranking with a small margin, or (b) fails (thin
+    stage data, or no basin class with a positive lead): the gauge result becomes one short
+    section of the landslide post (blog PR #112, `_posts/2026-12-23-korea-landslide-hazard.md`),
+    before the landslide result: "PARDIG sees Korean rain better, so it catches more landslides".
+    The landslide post is not edited before the owner approves the merge at that point.
+  - **Stop and ask** if PARDIG does not beat IMERG at Korean gauges: that changes this post and
+    weakens the landslide post's premise, so neither proceeds without the owner.
 - **Title candidates:**
   1. "How Well Does Google's AI Rain Map See Korean Rain?" (question; recommended)
   2. "600 Korean Rain Gauges Check Google DeepMind's PARDIG" (claim)
@@ -94,7 +119,8 @@
   line is drawn as a rain-rate colour scale; (c) a satellite looking down at a grid while a
   single raindrop falls into a gauge below. Palette from radar rain colours on a dark slate
   ground, different from the last two covers.
-- **Out of scope:** KMA radar (HSR) as a reference; forecasts (WeatherNext 3's PARDIG-trained
+- **Out of scope:** KMA radar (HSR) and JAXA GSMaP as scored contenders (owner question at
+  Gate A; radar gets one line); forecasts (WeatherNext 3's PARDIG-trained
   precipitation head is a one-line "next" pointer, not a run); training any correction model
   beyond a quantile mapping tip; other countries; flood inundation (Seoul 침수흔적도 and road
   closures, unless the access check finds them trivially open: see "Data access"); building a

@@ -22,3 +22,18 @@
     their lessons (UTC/KST day, hour-ending accumulation, latitude orientation) are fixed in
     plan.md before any run.
 - **Next:** plan review (round P1), then Gate A.
+
+## Round P1: Phase 1, step plan-review, 2026-12-18
+
+- **Ran:** plan review P1 (method, promise, scope lenses; two skeptics). No compute.
+- **Review:** 9 gaps kept (3 high, 2 medium, 4 low), 3 refuted. Decisions in
+  `docs/reviews/P1/decisions.md`.
+- **Decisions:**
+  - Promise narrowed to free global maps; KMA radar one line; radar or GSMaP as contenders is a
+    Gate A question.
+  - E2 gets a gauge-pair floor; E3 pre-registered (trigger grid, 관심 crossing, gauges contender,
+    latency range, dams separate, PARDIG vs IMERG Early rule); E1/E2 split by training years.
+  - Owner (via coordinator): separate post with a merge fallback into the landslide post; the
+    criterion and timing are in brief "One post or a series".
+- **Next:** Gate A message; after approval, D1w/D2/D5 Han-basin first pass, then the
+  separate-or-merge call.

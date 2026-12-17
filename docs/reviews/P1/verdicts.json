@@ -1,0 +1,9 @@
+{"experiment":[{"idx":0,"real":true,"severity":"medium","where":"repo","reason":"Training years 2016-2023 inside PARDIG's CORRA target; truth here is KMA gauges, not CORRA, and IMERG is CORRA-calibrated plus GPCC-adjusted, so direction unclear; report 2021-23 and 2024-25 separately, escalate only if held-out years flip H1."},
+{"idx":1,"real":true,"severity":"high","where":"body","reason":"Selection on gauge extremes guarantees ratio > 1 for any area product; needs a same-cell gauge-pair floor and unconditional Q-Q."},
+{"idx":2,"real":true,"severity":"high","where":"body","reason":"X unset, lead to peak, no gauge contender, no PARDIG vs IMERG Early rule, dam-regulated main stem, no event count, December latency sample."},
+{"idx":3,"real":true,"severity":"low","where":"repo","reason":"ETS/HSS or matched-frequency check is a robustness check; CSI is the paper's own headline metric."}],
+"scope":[{"idx":0,"real":true,"severity":"high","where":"body","reason":"'Free alternatives' invites KMA radar; narrow the promise to free global satellite/AI maps and add one line on radar."},
+{"idx":1,"real":false,"reason":"LR and NRT overlap 2016-2023, so the tip needs E7."},
+{"idx":2,"real":false,"reason":"D1w is the fallback and thickens E3's basin means; 2 h of 30."},
+{"idx":3,"real":false,"reason":"Brief sanctions a quantile mapping tip; 0.3 h, one repo line."},
+{"idx":4,"real":true,"severity":"medium","where":"repo","reason":"awsh depth and QC fields unknown; whole-mm Ministry gauges distort 0.1 threshold and E1c."}]}
