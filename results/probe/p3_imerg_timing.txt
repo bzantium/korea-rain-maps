@@ -1,0 +1,16 @@
+curl: (7) Failed to connect to gpm1.gesdisc.eosdis.nasa.gov port 443 after 202 ms: Connection refused
+gpm1 GPM_3IMERGHH.07 302 8.855873s 0B
+curl: (7) Failed to connect to gpm1.gesdisc.eosdis.nasa.gov port 443 after 257 ms: Connection refused
+gpm1 GPM_3IMERGHHE.07 000 0.256358s 0B
+gpm2 GPM_3IMERGHH.07 200 23.858722s 11067B
+gpm2 GPM_3IMERGHHE.07 200 1.348831s 11108B
+curl: (7) Failed to connect to gpm1.gesdisc.eosdis.nasa.gov port 443 after 223 ms: Connection refused
+gpm1 GPM_3IMERGHH.07 000 0.224017s 0B
+curl: (7) Failed to connect to gpm1.gesdisc.eosdis.nasa.gov port 443 after 301 ms: Connection refused
+gpm1 GPM_3IMERGHHE.07 000 0.301086s 0B
+GPM_3IMERGHH.07 120000 200 23.803952s 10963B
+GPM_3IMERGHHE.07 120000 200 1.518894s 11077B
+GPM_3IMERGHH.07 123000 200 2.016141s 10790B
+GPM_3IMERGHHE.07 123000 200 2.111114s 10777B
+GPM_3IMERGHH.07 130000 200 2.181442s 10592B
+GPM_3IMERGHHE.07 130000 200 2.099878s 10540B

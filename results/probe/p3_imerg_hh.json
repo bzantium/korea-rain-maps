@@ -1,0 +1,18 @@
+{
+ "final": {
+  "file": "3B-HHR.MS.MRG.3IMERG.20220808-S110000-E112959.0660.V07B.HDF5",
+  "dds_http": "200",
+  "dds_s": 1.4,
+  "dds_head": "Dataset { Float32 MWprecipitation[time = 1][lon = 3600][lat = 1800]; Int16 MWobservationTime[time = 1][lon = 3600][lat = 1800]; Float32 IRprecipitation[time = 1][lon = 3600][lat = 1800]; Int16 MWprecipSource[time = 1][lon = 3600][lat = 1800]; Int16 IRinfluence[time = 1][lon = 3600][lat = 1800]; Float32 precipitationUncal[time = 1][lon = 3600][lat = 1800]; Float32 precipitationQualityIndex[time = 1",
+  "box_s": 23.95,
+  "box_http": "200",
+  "box_bytes": 11079,
+  "n_values": 0
+ },
+ "early": {
+  "file": "3B-HHR-E.MS.MRG.3IMERG.20220808-S110000-E112959.0660.V07B.RT-H5",
+  "dds_http": "404",
+  "dds_s": 1.36,
+  "dds_head": " <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"> <html xmlns=\"http://www.w3.org/1999/xhtml\"> <head> <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"/> <link rel='stylesheet' href='/opendap/docs/css/contents.css' type='text/css'/> <title>Hyrax - Resource Not Found (404)</title> </head> <body> <p align=\"left\""
+ }
+}

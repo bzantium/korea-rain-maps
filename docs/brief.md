@@ -1,0 +1,134 @@
+# Brief
+
+- **Topic:** How well do Google DeepMind's AI rain maps (PARDIG, built on SatWeave) see Korean
+  rain? Checked hour by hour against about 600 KMA gauges, next to NASA IMERG and ERA5, and
+  applied to river rises from the Han River Flood Control Office. Owner approved 2026-12-18.
+- **Environment:** this PC (WSL2, 12 threads, about 3 GB RAM free; one heavy process at a time),
+  anonymous GCS reads (PARDIG, SatWeave, ARCO ERA5), NASA Earthdata via `curl --netrc` (OPeNDAP),
+  KMA and HRFCO keys pending (see "Data access"). GCP credit (project bzantium) only if CPU is
+  not enough, by proposal.
+- **Reader:** developers and data people in or around Korea who need rainfall data (hydrology,
+  mobility, insurance, agriculture, disaster apps) and have heard of Google's new open AI weather
+  datasets but not used them; they know what a rain map is, not what CSI is.
+- **Promise (to be confirmed by E1-E3):** Google DeepMind's free PARDIG map sees Korean hourly rain
+  better than the free alternatives at the intensities that matter, tells you a river is about to
+  rise early enough to act on a mid-sized basin, and three tips (neighbourhood max, KST hours, the
+  right PARDIG for your period) get the most out of it.
+- **Main question:** If you need a free rain map for Korea today, which one should you use, and
+  how much should you trust its heavy-rain numbers?
+- **Prior work:**
+  - PARDIG paper, Shalev et al. 2026 (https://arxiv.org/html/2611.13941): CSI against JMA
+    Radar-AMeDAS over Kyushu, PARDIG-NRT / IMERG Final / Early 0.51 / 0.37 / 0.34 at 1 mm/h,
+    0.17 / 0.09 / 0.08 at 15 mm/h; 36,678 gauges worldwide; no Korea anywhere.
+  - PARDIG docs (https://developers.google.com/weathernext/guides/pardig.md.txt): NRT and LR
+    variants, 75 mm/h cap, about 2-8 h latency, CC BY 4.0.
+  - Jung et al. 2024, KJRS 40(3) (https://koreascience.kr/article/JAKO202418543254210.page):
+    IMERG V07 Final against 95 ASOS, hourly 2021-22, r <= 0.55, heavy rain underestimated.
+  - Kim et al. 2023, APJAS (https://link.springer.com/content/pdf/10.1007/s13143-023-00323-7.pdf):
+    ERA5 underestimates Korean JJA rain, grid too coarse for local heavy rain.
+  - Cho 2023, Water 15:2898 (https://www.mdpi.com/2073-4441/15/16/2898): IMERG-driven HEC-HMS
+    NSE 0.776 vs 0.895 with gauges, one Korean basin.
+  - The owner's own landslide post (blog PR #112, `post/korea-landslide-hazard`): PARDIG beat
+    IMERG for spotting Korean landslides, with "no comparison with Korean rain gauges" as its
+    stated limit. This post answers that limit.
+- **What this post adds:** the first check of PARDIG against Korean ground gauges (none found in
+  papers, blogs or GitHub as of 2026-12-18), hourly and at all of ~600 stations, plus the
+  practical question no validation paper asks: which map, with its real latency, sees a river
+  rise coming.
+- **Probe results:**
+  - P1 (`results/probe/p1_pardig.json`): both PARDIG variants read anonymously; NRT 2016-01-01
+    07:45 to 2025-12-31 23:45 (350,657 steps), **LR 1999-2023** (876,576 steps, a variant the
+    task did not name; driven by ERA5 + GridSat-B1 + microwave per the docs). A full 10-year
+    15-min series at the Seoul cell reads in 0.46 s (LR 25 years in 2.3 s), 0 NaN; peak
+    68.8 mm/h. Newest live NRT frame 4.31 h old at 2026-12-17 20:48 UTC.
+  - P2 (`results/probe/p2_seoul_20220808.json`): Seoul 2022-08-08, box 37.4-37.7 N,
+    126.8-127.1 E: PARDIG NRT's heaviest hour is 46.9 mm/h at 37.5 N 127.0 E (11-12 UTC,
+    20-21 KST), LR 44.7 mm/h; the widely reported Dongjak AWS figure for that hour is
+    141.5 mm/h (press value, not yet pulled from KMA). About 3x, in the 2-3.5x range the owner
+    named; the research found no published source for that range, so E2 measures it.
+  - P3 (`results/probe/p3_imerg_hh.json`, `p3_imerg_timing.txt`): IMERG V07 half-hourly Early
+    and Final both answer OPeNDAP Korea-box requests (about 11 KB each). Typical 1.3-2.2 s per
+    request, the first hit on a Final file about 24 s; gpm1 refused connections, gpm2 worked.
+    Early files end in `.V07B.HDF5` (not `.RT-H5`). This sets D3 at 6-8 h.
+  - P4 (`results/probe/p4_era5.txt`): ARCO ERA5 raw `tp` files answer range requests; 2025 files
+    are 49.8 MB, 2026 files 21 MB, so the 2026 layout differs and the per-file header parsing
+    from the landslide repo is required (or keep to <= 2025).
+  - Access probes for KMA and HRFCO: see "Data access".
+- **Narrative style:** Comparison spine with one explainer section (what each map is made of),
+  because the material is the same task (hourly rain at the same gauges) done by four products,
+  and the reader leaves with "use this one, this way". Tone is the showcase tone of the Seoul NB3
+  post: upbeat, tips not critique, caveats short; verification lives in the repo.
+- **Hypotheses:**
+  - H1: PARDIG NRT has a higher CSI than IMERG Final, IMERG Early and ERA5 at 1 and 10 mm/h
+    (false if IMERG Final's CSI is equal or higher at either threshold, bootstrap CI over days).
+  - H2: all maps understate heavy hourly rain at a gauge; PARDIG by a median factor 2-3.5 at gauge
+    hours >= 30 mm/h, and less than IMERG and ERA5 (false if PARDIG's ratio is outside 1.5-4, or
+    not the smallest of the four).
+  - H3: IMERG and ERA5 misplace the diurnal peak by >= 2 h; PARDIG within 1 h (repo).
+  - H4: for basins whose stage peaks more than about 6 h after the basin rain, PARDIG flags the
+    rise before it happens even after its latency; for small urban streams (peak < 3 h) no map
+    can, only gauges (false if PARDIG's median lead after latency is <= 0 h on the large basins).
+  - H5: latency ranking PARDIG NRT (2-8 h) vs IMERG Early (about 4 h) vs ERA5 (days to months) vs
+    IMERG Final (about 3.5 months) holds over a week of sampling.
+- **Structure:**
+
+  | part | section | job | words |
+  |---|---|---|---:|
+  | opening | (no heading) | the landslide post's open question; PARDIG is free, global, 15-min; what I checked; TL;DR | 300 |
+  | explainer | Four rain maps, one ruler | what each map is made of (PARDIG NRT from SatWeave + HRES, IMERG, ERA5), 600 gauges, one-line matching rule | 400 |
+  | comparison 1 | Does it see the rain? | CSI by intensity, headline figure; ceiling sentence | 500 |
+  | comparison 2 | How hard is it raining? | heavy-rain underestimation, Seoul 2022-08-08 map with gauges; the fix that helps | 500 |
+  | applied | Watching the river rise | lead time after latency, by basin size | 600 |
+  | guide | When to use which | latency table, three tips, code to read one station in 0.5 s | 400 |
+  | close | What's next, Further reading | WeatherNext 3 trained on PARDIG as the next step; links | 200 |
+
+- **One post or a series:** one post.
+- **Title candidates:**
+  1. "How Well Does Google's AI Rain Map See Korean Rain?" (question; recommended)
+  2. "600 Korean Rain Gauges Check Google DeepMind's PARDIG" (claim)
+  3. "Free AI Rain Maps, Checked Hour by Hour Against Korea's Gauges" (finding)
+  4. "Which Free Rain Map Sees the Han River Rising?" (applied)
+- **Cover idea:** no words. The relation: a fine-grained rain map seen from above meeting the
+  ground truth at points. Three pictures: (a) a pixel rain field over the Korean peninsula with
+  tiny gauge cylinders standing in it, some full, some empty; (b) a river staff gauge whose water
+  line is drawn as a rain-rate colour scale; (c) a satellite looking down at a grid while a
+  single raindrop falls into a gauge below. Palette from radar rain colours on a dark slate
+  ground, different from the last two covers.
+- **Out of scope:** KMA radar (HSR) as a reference; forecasts (WeatherNext 3's PARDIG-trained
+  precipitation head is a one-line "next" pointer, not a run); training any correction model
+  beyond a quantile mapping tip; other countries; flood inundation (Seoul 침수흔적도 and road
+  closures, unless the access check finds them trivially open: see "Data access"); building a
+  warning system.
+- **Companion repo:** `korea-rain-maps` (working name; local at ~/project/korea-rain-maps, not
+  pushed).
+- **Published:** not yet; **Announced:** not yet
+- **Going public:** not yet
+
+## Data access
+
+Full table in `results/probe/access.md` (probes in `results/probe/access/`).
+
+- **KMA gauges (needs the owner):** KMA API Hub, one key, three 활용신청s: ASOS 시간자료(기간)
+  `kma_sfctm3.php`, AWS 시간통계 `awsh.php`, 지점정보 `stn_inf.php`. 일반회원 20,000 calls a day;
+  JJAS 2021-2025 is about 14,700 AWS calls plus under 6,000 ASOS calls, so one to two days of
+  pulling. data.go.kr 15057210 covers ASOS only (96 stations) and its AWS service keeps 2 days,
+  so it is not the route. data.kma.go.kr is a manual web form (fallback, cross-check). KOGL type 1,
+  source "기상청"; raw files stay out of git anyway, the repo publishes aggregates.
+- **River stage (no key needed):** WAMIS serves HRFCO's hourly stage and rain keyless, history at
+  least to 2016 (probed: Hangang Bridge stage and a Guro gauge on 2022-08-08). Flood threshold
+  levels come keyless from data.go.kr 15172966. The HRFCO API key is optional (live data, its own
+  threshold fields); it is bound to a registered IP and activated by email. WAMIS shows no licence
+  text and HRFCO excludes third-party data from free use, so only aggregates are published.
+- **Fallback while the KMA key is pending:** WAMIS also serves 26 KMA, 158 Ministry, 70 K-water
+  and 29 KHNP rain gauges in the Han basin alone (Ministry gauges report whole millimetres), so
+  E0, E3 and a Han-basin first pass of E1-E2 can start before the key.
+- **Seoul 침수흔적도:** open yearly ZIPs (KOGL type 1); road-closure history: none open. Proposed
+  out of scope (parked) to keep the post on rain maps.
+- **IMERG Final V07 half-hourly ends 2025-09-30** on GES DISC (no 2026 folder as of 2026-12-18;
+  `results/probe/p5_latency.txt`), so it covers JJAS 2021-2025 exactly; IMERG Early's newest file
+  started 15:30 UTC on 2026-12-17, about 4.9 h before the check.
+
+## Gate A
+
+- **Approved:** not yet
+- **Compute cap:** proposed: this PC's CPU, 30 h wall of background jobs, no paid cloud

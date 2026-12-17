@@ -1,0 +1,94 @@
+{
+ "nrt_ts": {
+  "open_s": 3.92,
+  "vars": [
+   "precipitation"
+  ],
+  "dims": {
+   "time": 350657,
+   "latitude": 1801,
+   "longitude": 3600
+  },
+  "time0": "2016-01-01T07:45:00.000000000",
+  "time1": "2025-12-31T23:45:00.000000000",
+  "lat_first": -90.0,
+  "lon_first": 0.0,
+  "attrs": {},
+  "var_attrs": {
+   "long_name": "Precipitation rate at the valid time",
+   "units": "m h**-1",
+   "step_type": "instant",
+   "grid_degrees": "0.1"
+  },
+  "chunks": null,
+  "seoul_read_s": 0.46,
+  "seoul_cell": [
+   37.60000000000001,
+   126.99999999999999
+  ],
+  "seoul_n": 350657,
+  "seoul_nan": 0,
+  "seoul_max_mmh": 68.75211334228516,
+  "seoul_frac_ge_0.1": 0.05806528887203164,
+  "seoul_frac_ge_1": 0.03041148472724058,
+  "seoul_frac_ge_10": 0.0013973769238885864,
+  "seoul_frac_ge_30": 5.9887582452367984e-05,
+  "seoul_2022_08_08_hourly_mm_09to15utc": [
+   6.2,
+   2.0,
+   2.7,
+   2.6,
+   0.2,
+   0.0
+  ]
+ },
+ "lr_ts": {
+  "open_s": 3.63,
+  "vars": [
+   "precipitation"
+  ],
+  "dims": {
+   "time": 876576,
+   "latitude": 1801,
+   "longitude": 3600
+  },
+  "time0": "1999-01-01T00:00:00.000000000",
+  "time1": "2023-12-31T23:45:00.000000000",
+  "lat_first": -90.0,
+  "lon_first": 0.0,
+  "attrs": {},
+  "var_attrs": {
+   "long_name": "Precipitation rate at the valid time",
+   "units": "m h**-1",
+   "step_type": "instant",
+   "grid_degrees": "0.1"
+  },
+  "chunks": null,
+  "seoul_read_s": 2.32,
+  "seoul_cell": [
+   37.60000000000001,
+   126.99999999999999
+  ],
+  "seoul_n": 876576,
+  "seoul_nan": 0,
+  "seoul_max_mmh": 54.48858642578125,
+  "seoul_frac_ge_0.1": 0.06328601284999817,
+  "seoul_frac_ge_1": 0.032614399664147774,
+  "seoul_frac_ge_10": 0.0015115631730734129,
+  "seoul_frac_ge_30": 4.106888621180594e-05,
+  "seoul_2022_08_08_hourly_mm_09to15utc": [
+   10.6,
+   3.3,
+   7.5,
+   2.1,
+   2.3,
+   1.7
+  ]
+ },
+ "nrt_live": {
+  "checked_utc": "2026-12-17T20:48:19+00:00",
+  "newest_valid": "20261217T163000",
+  "age_h": 4.31,
+  "n_this_month": 1603
+ }
+}

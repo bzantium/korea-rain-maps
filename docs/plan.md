@@ -1,0 +1,42 @@
+# Experiment plan
+
+Period and matching, fixed before any run (so no choice is made after seeing scores):
+
+- **Main window:** June to September (JJAS) 2021-2025, hourly, KST hours ending at :00
+  (KMA's hourly total for hour H is H-1:00 to H:00 KST). Every product is summed to the same
+  hour: PARDIG's four 15-min rates (:15, :30, :45, :00) x 0.25 h; IMERG's two half-hours; ERA5's
+  `tp` valid at the hour end (the hour ending at t, see the landslide repo's off-by-one note).
+- **Matching:** each gauge against the 0.1 deg cell that contains it (ERA5: the 0.25 deg cell).
+  No interpolation, no gauge in any product's input (IMERG Final carries a monthly GPCC gauge
+  adjustment; noted, not removed).
+- **Uncertainty:** block bootstrap over days (1,000 resamples) for every headline difference.
+- **Stations:** KMA ASOS + AWS with at least 90% of JJAS hours present; QC flags honoured.
+
+| id | question (hypothesis) | serves | where | thread | setup | metric | repeats | est. h | status |
+|---|---|---|---|---|---|---|---:|---:|---|
+| E0 | Pipeline check: one storm day (2022-08-08) end to end for every product and 20 Seoul gauges | "Four rain maps, one ruler" (setup), case figure | repo | T0 | all loaders on one day; KST hour alignment checked by lagged correlation (peak must sit at lag 0 for every product) | lag of max correlation, per product | 1 | 0.5 | open |
+| E1 | H1: PARDIG NRT detects Korean hourly rain better than IMERG Early and Final and ERA5 at 1 and 10 mm/h | "Does it see the rain?" (headline figure: CSI by threshold) | body | T1 | JJAS 2021-2025, all QC'd gauges, thresholds 0.1/1/4/10/20/30 mm/h | CSI, POD, FAR, frequency bias per product and threshold; bootstrap CI of PARDIG minus each | 1 | 1.0 | open |
+| E1c | Ceiling: how well does one gauge predict another gauge inside the same 0.1 deg cell? | one sentence under the CSI figure ("a perfect 10 km map would score about X") | repo | T1 | AWS pairs sharing a cell, same metrics as E1 | CSI of gauge vs gauge | 1 | 0.2 | open |
+| E2 | H2: every map understates heavy hourly rain at a point; PARDIG by a factor 2-3.5 at gauge hours >= 30 mm/h, less than IMERG and ERA5 | "How hard is it raining?" (quantile figure + Seoul 2022-08-08 map) | body | T2 | gauge hours >= 10 and >= 30 mm/h; quantile-quantile of the 99th-99.99th percentiles; 3x3 neighbourhood max as the fair alternative to the nearest cell | median gauge/product ratio at matched hours; Q-Q curve; ratio with 3x3 max | 1 | 0.5 | open |
+| E2t | Tip check: does a 3x3 neighbourhood max or a simple quantile mapping (fit 2021-2023, test 2024-2025) recover heavy-rain amounts? | "Tips" section, one line | repo | T2 | quantile mapping per product fitted on train years only | ratio and CSI@30 before and after | 1 | 0.3 | open |
+| E3 | H4: which map sees a river rise coming, once its real latency is counted? | "Watching the river rise" (lead-time figure) | body | T3 | HRFCO hourly stage, 10-20 stations on small and medium Han basin streams plus the Han main stem; rise events (>= 1 m in 6 h, JJAS 2021-2025); basin-mean rain from each product over the station's upstream catchment (HydroBASINS); gauges' basin mean as the reference | per event: hours from basin rain crossing X mm/3 h to stage peak, minus the product's latency; hit rate and false alarms of "basin rain >= X mm/3 h then rise within 12 h" | 1 | 1.5 | open |
+| E4 | H5: what each map can give you, and when (latency and history) | "When to use which" (latency table + tips) | body | T4 | PARDIG NRT live frame age sampled over 7 days; IMERG Early/Final and ERA5 newest available files | newest valid time vs wall clock, min/median/max | 7 days x 4/day | 0.1 | open |
+| E5 | H3: diurnal and monthly error (does each map put the rain at the right hour of day and month?) | one sentence in "Does it see the rain?" | repo | T1 | E1 data grouped by KST hour and by month (MJJASO for PARDIG/ERA5 where full years are loaded) | mean rate by hour, phase of the diurnal peak, monthly bias | 1 | 0.2 | open |
+| E6 | FSS at 10 and 30 mm/h vs neighbourhood size (gauge fractions vs cell fractions in the same window) | one sentence: "at 30-50 km PARDIG becomes useful at 10 mm/h" | repo | T1 | windows 10-100 km, gauge-covered windows only | FSS per scale | 1 | 0.3 | open |
+| E7 | PARDIG LR vs NRT over 2021-2023: which PARDIG to use for history | one tip line ("for history before 2016, LR scores X") | repo | T1 | E1 metrics, LR on its overlap years | CSI delta LR minus NRT | 1 | 0.2 | open |
+
+Data pulls (compute is wall time, almost all of it network-bound, < 1.5 GB RAM, one at a time):
+
+| pull | what | est. wall h |
+|---|---|---:|
+| D1 | KMA ASOS + AWS hourly, JJAS 2021-2025, KMA API Hub (`kma_sfctm3`, `awsh`, `stn_inf`); about 20,000 calls over 1-2 days | 2-4 (call limits) |
+| D1w | WAMIS Han-basin rain gauges (KMA, Ministry, K-water), same window, keyless; a start before the KMA key and a second truth set for E3 | 2 (throttled) |
+| D2 | PARDIG NRT gauge cells + basin cells, 2016-2025 timeseries store; LR overlap | 0.5 |
+| D3 | IMERG V07 half-hourly Early and Final, Korea box, JJAS 2021-2025 (about 29,000 requests each at about 2 s, 6 threads) | 6-8 |
+| D4 | ERA5 hourly `tp` by byte range (landslide repo's reader), 2021-2025 | 0.5 |
+| D5 | HRFCO-network hourly stage via WAMIS (keyless, one month a call), chosen stations, JJAS 2021-2025; thresholds from data.go.kr 15172966 | 0.5 |
+| D6 | HydroBASINS level 7-9 polygons for the chosen stations | 0.1 |
+
+Compute total: analysis about 5 h + pulls about 10-13 h = about 15-18 h wall; with 30% for
+follow-ups about 20-24 h. Proposed cap: this PC's CPU, 30 h of wall time for background jobs,
+no paid cloud.

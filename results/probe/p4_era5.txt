@@ -1,0 +1,12 @@
+ERA5 raw nc HEAD 206 0.650584s
+{
+  "name": "raw/date-variable-single_level/2025/12/31/total_precipitation/surface.nc",
+  "size": "49845168",
+  "updated": "2026-03-18T09:19:56.373Z"
+}
+
+{
+  "name": "raw/date-variable-single_level/2026/09/01/total_precipitation/surface.nc",
+  "size": "21008410",
+  "updated": "2026-12-16T19:28:39.800Z"
+}
