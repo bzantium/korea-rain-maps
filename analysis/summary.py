@@ -31,14 +31,123 @@ def runs(dirs):
 
 
 # ------------------------------------------------------------------------- tables (edit these)
-def example(dirs):
-    header = ["size", "first_ms", "ms", "ms_min", "ms_max", "n", "source"]
+def r3(x):
+    return round(x, 3) if isinstance(x, (int, float)) and x is not None else ("" if x is None else x)
+
+
+def alignment(dirs):
+    header = ["product", "best_lag_h", "corr_lag0", "corr_best", "source"]
     rows = []
     for tag, rel, d in runs(dirs):
-        if d.get("failed") or "size" not in d.get("_run", {}):
+        if not rel.startswith("e0_") or d.get("failed"):
             continue
-        rows.append([d["_run"]["size"], round(d["first_ms"], 3), round(d["ms"], 3),
-                     round(d["ms_min"], 3), round(d["ms_max"], 3), d["n"], f"{tag}/{rel}"])  # fmt: skip
+        for p, v in d["products"].items():
+            c = v["corr_by_lag"]
+            rows.append([p, v["best_lag_h"], r3(c["0"]), r3(c[str(v["best_lag_h"])]), f"{tag}/{rel}"])
+    return header, rows
+
+
+def case_seoul(dirs):
+    header = ["item", "value", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if rel.startswith("e0_") and not d.get("failed"):
+            for k, v in d["case_heaviest_hour"].items():
+                rows.append([k, r3(v), f"{tag}/{rel}"])
+    return header, rows
+
+
+def detection(dirs):
+    header = ["split", "threshold_mmh", "product", "csi", "pod", "far", "bias", "ets",
+              "pardig_minus_csi", "ci_lo", "ci_hi", "n_gauges", "n_gauge_hours", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if not rel.startswith("e1_") or d.get("failed"):
+            continue
+        for t, row in d["thresholds"].items():
+            for p, v in row.items():
+                ci = v.get("pardig_minus_this_csi_ci", ["", ""])
+                rows.append([d["split"], float(t), p, r3(v["csi"]), r3(v["pod"]), r3(v["far"]),
+                             r3(v["bias"]), r3(v["ets"]), r3(v.get("pardig_minus_this_csi", "")),
+                             r3(ci[0]), r3(ci[1]), d["n_gauges"], d["n_gauge_hours"], f"{tag}/{rel}"])
+    return header, rows
+
+
+def ceiling(dirs):
+    header = ["split", "threshold_mmh", "csi_gauge_pair", "n_pairs", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if rel.startswith("e1_") and not d.get("failed"):
+            c = d["e1c_gauge_pair_ceiling"]
+            for t in ("0.1", "1", "4", "10", "20", "30"):
+                if t in c:
+                    rows.append([d["split"], float(t), r3(c[t]["csi"]), c["n_pairs"], f"{tag}/{rel}"])
+    return header, rows
+
+
+def diurnal(dirs):
+    header = ["split", "source_name", "peak_hour_kst", "mean_mmh", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if rel.startswith("e1_") and not d.get("failed"):
+            for k, v in d["e5_diurnal"].items():
+                rows.append([d["split"], k, v["peak_hour_kst"], r3(v["mean_mmh"]), f"{tag}/{rel}"])
+    return header, rows
+
+
+def heavy(dirs):
+    header = ["split", "threshold_mmh", "product", "median_ratio", "excess_over_floor",
+              "median_ratio_3x3max", "ratio_on_product_hours", "n_gauge_hours", "floor_cell_mean",
+              "floor_gauge_pair", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if not rel.startswith("e2_") or d.get("failed"):
+            continue
+        for t, row in d["by_threshold"].items():
+            for p, v in row.items():
+                if not isinstance(v, dict) or "median_ratio" not in v or p.startswith("floor"):
+                    continue
+                rows.append([d["split"], float(t), p, r3(v["median_ratio"]), r3(v.get("excess_over_floor")),
+                             r3(v["median_ratio_3x3max"]), r3(v["ratio_on_product_hours"]),
+                             row["n_gauge_hours"], r3(row["floor_cell_mean"]["median_ratio"]),
+                             r3(row["floor_gauge_pair"]["median_ratio"]), f"{tag}/{rel}"])
+    return header, rows
+
+
+def river(dirs):
+    header = ["basin_class", "X_mm_3h", "source_name", "n_events", "hit_rate", "lead_h",
+              "lead_after_delay_h", "after_delay_range", "false_alarms", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if not rel.startswith("e3_") or d.get("failed"):
+            continue
+        for cls, out in d["summary"].items():
+            for X in d["_run"]["X_mm_per_3h"]:
+                for k in ("gauges", "pardig_nrt", "imerg_early", "imerg_final", "era5"):
+                    v = out.get(f"{k}_{X}")
+                    if not v:
+                        continue
+                    rng = v.get("lead_after_delay_h_range")
+                    rows.append([cls, X, k, out["n_events"], r3(v["hit_rate"]), r3(v["lead_h_median"]),
+                                 r3(v.get("lead_after_delay_h_median")),
+                                 f"{r3(rng[0])} to {r3(rng[1])}" if rng else "", v["false_alarms"], f"{tag}/{rel}"])
+    return header, rows
+
+
+def fss(dirs):
+    header = ["window", "n_windows", "pardig_nrt", "imerg_early", "imerg_final", "era5", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if rel.startswith("e6_") and not d.get("failed"):
+            for k, v in d["fss"].items():
+                rows.append([k, v["n_windows"]] + [r3(v.get(p)) for p in header[2:6]] + [f"{tag}/{rel}"])
+    return header, rows
+
+
+def latency(dirs):
+    header = ["checked_utc", "pardig_age_h", "imerg_early_age_h", "source"]
+    rows = [[d["checked_utc"], d["pardig_age_h"], d["imerg_early_age_h"], f"{t}/{r}"]
+            for t, r, d in runs(dirs) if r.startswith("e4_")]
     return header, sorted(rows)
 
 
@@ -47,7 +156,8 @@ def failures(dirs):
     return ["source", "error"], rows
 
 
-TABLES = {"example": example, "failures": failures}  # name -> function; name is the TSV and AUTO key
+TABLES = {"alignment": alignment, "case_seoul": case_seoul, "detection": detection, "ceiling": ceiling,
+          "diurnal": diurnal, "heavy": heavy, "river": river, "fss": fss, "latency": latency, "failures": failures}  # name -> function; name is the TSV and AUTO key
 
 
 # ------------------------------------------------------------------------------------ plumbing

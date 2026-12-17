@@ -9,13 +9,13 @@ export RUN_TAG
 export BENCH_OUT="results/raw/$RUN_TAG"
 mkdir -p "$BENCH_OUT"
 # One process per workload, so a crash or a warm cache in one can't affect the next.
-for b in bench/example.py; do
+for b in bench/e0_alignment.py bench/e1_detection.py bench/e2_heavy.py bench/e3_river.py bench/e6_fss.py; do
   name="$(basename "$b" .py)"
   echo "== $b"
-  if ! (cd bench && BENCH_OUT="../$BENCH_OUT" uv run python "$name.py") 2>&1 | tee "$BENCH_OUT/$name.log"; then
+  if ! (cd bench && BENCH_OUT="../$BENCH_OUT" ~/.local/bin/heavy uv run python "$name.py") 2>&1 | tee "$BENCH_OUT/$name.log"; then
     # A crash (OOM, segfault, uncaught error) still leaves a result, so the dead end is kept.
     echo "FAILED: $b (log in $BENCH_OUT/$name.log)"
     (cd bench && BENCH_OUT="../$BENCH_OUT" uv run python -c "import harness; harness.failed('${name}_crash', 'process exited non-zero; see ${name}.log', {'script': '$b'})")
   fi
 done
-uv run python analysis/summary.py "$BENCH_OUT"
+uv run python analysis/summary.py "$BENCH_OUT" results/raw/latency

@@ -107,7 +107,7 @@ def main():
         return
     codes = a.codes.split(",") if a.codes else (
         [s["obscd"] for s in rf] if a.kind == "rf" else threshold_codes())
-    if a.kind == "rf" and not a.codes and a.cmd == "hourly":
+    if a.kind == "rf" and not a.codes:
         # KHNP dam-area gauges (29) are left out of round 1 to keep the throttled pull short
         codes = [s["obscd"] for s in rf if s.get("mngorg") != "한국수력원자력"]
     if a.cmd == "info":
