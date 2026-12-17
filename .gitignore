@@ -11,3 +11,4 @@ results/raw/**/hlo/
 *.env
 
 .cache/
+logs/

@@ -125,8 +125,8 @@
   beyond a quantile mapping tip; other countries; flood inundation (Seoul 침수흔적도 and road
   closures, unless the access check finds them trivially open: see "Data access"); building a
   warning system.
-- **Companion repo:** `korea-rain-maps` (working name; local at ~/project/korea-rain-maps, not
-  pushed).
+- **Companion repo:** `korea-rain-maps` (approved at Gate A; local, not pushed; GitHub private
+  waits for the owner).
 - **Published:** not yet; **Announced:** not yet
 - **Going public:** not yet
 
@@ -156,5 +156,18 @@ Full table in `results/probe/access.md` (probes in `results/probe/access/`).
 
 ## Gate A
 
-- **Approved:** not yet
-- **Compute cap:** proposed: this PC's CPU, 30 h wall of background jobs, no paid cloud
+- **Approved:** 2026-12-18, all recommendations (via the coordinator): KMA radar and GSMaP not
+  scored, one-line mention only; motive approved by the owner: the landslide post found PARDIG
+  wins, and the owner wanted to check against Korean gauges whether it really sees Korean rain
+  better; Seoul flood traces out of scope; repo name `korea-rain-maps`; no HRFCO key;
+  separate-vs-merge criterion as written above.
+- **Compute cap:** this PC's CPU for at most 30 h wall of background jobs; USD 0 cloud.
+- **Addition (owner, 2026-12-18): possible forecast section.** When the KMA key arrives, first
+  check only whether KMA NWP precipitation (KIM global, LDAPS) and 단기예보 precipitation exist
+  for 2022 via API Hub or 기상자료개방포털. If yes, propose (not run) a section scoring WeatherNext 2
+  (`gs://weatherbench2/datasets/fgn/2022-1440x721.zarr`, CC BY) vs KMA KIM/LDAPS vs ECMWF ENS at
+  1-3 days against gauges, upbeat about the Google model and never disparaging KMA. If not,
+  skip and note it in notes.md. WeatherNext 3 (pending access) could extend it to 2024-2025.
+- **Key:** arrives as `KMA_APIHUB_KEY` in ~/.zshrc; read only by eval of that one export line,
+  never printed. Phase 2 starts now with the keyless parts (WAMIS Han basin, PARDIG, IMERG,
+  ERA5), E0 first.

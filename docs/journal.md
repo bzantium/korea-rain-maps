@@ -37,3 +37,20 @@
     criterion and timing are in brief "One post or a series".
 - **Next:** Gate A message; after approval, D1w/D2/D5 Han-basin first pass, then the
   separate-or-merge call.
+
+## Round E2 start: Phase 2, step exp-review-1, 2026-12-18
+
+- **Gate A approved** (owner via coordinator, 2026-12-18): all recommendations; motive approved;
+  cap 30 h CPU wall, USD 0 cloud; forecast-section check once the KMA key arrives.
+- **Pullers written:** `pull/imerg_hh.py` (resumable, one .npy per UTC day), `pull/wamis.py`
+  (one month a call, paced, cached). Flood thresholds from data.go.kr 15172966
+  (`FILE_000000007730366`, cached in .cache/thresholds). HydroBASINS level 12 (Asia) for
+  upstream catchments, cached.
+- **IMERG cost re-measured:** about 55-67 s per UTC day per product at 6 threads, and 12 threads
+  is no faster (server-side pacing), so a full JJAS 2021-2025 pull would be about 20 h for both
+  products, over the plan's 6-8 h. Decision: IMERG for 2024-2025 (held-out years, the headline)
+  and 2022 (E0 and the Seoul case) only, about 372 days per product, Early and Final in parallel;
+  2021 and 2023 only if the cap allows after round 1. E1 for 2021-2023 then compares PARDIG and
+  ERA5 only. Also fixed: a 503 was being counted as a missing file (now only 404 is).
+- **Interruption:** the PC restarted about 06:30 KST; background pulls died. The cache is
+  written atomically per day, so they resume where they stopped.
