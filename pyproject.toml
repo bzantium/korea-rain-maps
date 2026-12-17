@@ -17,6 +17,7 @@ dependencies = [
     "requests==2.34.2",
     "shapely>=2.0",
     "pyshp>=2.3",
+    "scipy==1.18.1",
 ]
 
 [dependency-groups]

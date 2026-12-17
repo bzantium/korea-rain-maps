@@ -25,10 +25,13 @@ from common import CACHE, YEARS, MONTHS  # noqa: E402
 
 BASE = "http://www.wamis.go.kr:8080/wamis/openapi/wkw"
 OUT = CACHE / "wamis"
-PAUSE = 1.5
+PAUSE = 1.0
 
 
-def get(url, tries=6):
+def get(url, tries=20):
+    """About half of WAMIS requests are reset at once (it looks like one of the servers behind
+    the front end resets every connection), so a reset is retried within a second; hammering
+    with no pause got every request reset for several minutes (round E2 journal)."""
     for i in range(tries):
         p = subprocess.run(["curl", "-sS", "--max-time", "90", url], capture_output=True, text=True)
         if p.returncode == 0 and p.stdout.startswith("{"):
@@ -39,7 +42,7 @@ def get(url, tries=6):
                     return d
             except json.JSONDecodeError:
                 pass
-        time.sleep(15 * (i + 1))   # reset or truncated: back off
+        time.sleep(0.7 if i < 8 else 10)
     raise RuntimeError(f"failed: {url.split('?')[0].rsplit('/', 1)[-1]}")
 
 
@@ -53,10 +56,19 @@ def cached(path, url):
 
 
 def lists():
+    """Rain-gauge list for the Han basin. The 434-station water-level list is over WAMIS's
+    ~45 KB limit and is reset every time, so stage stations come from the flood-threshold file
+    instead (data.go.kr 15172966: every station that has warning levels), see threshold_codes()."""
     rf = cached(OUT / "lists" / "rf_basin1.json", f"{BASE}/rf_dubrfobs?basin=1&output=json")
-    wl = cached(OUT / "lists" / "wl_basin1.json", f"{BASE}/wl_dubwlobs?basin=1&output=json")
-    print("rf", rf["count"], "wl", wl["count"])
-    return rf["list"], wl["list"]
+    print("rf", rf["count"], flush=True)
+    return rf["list"]
+
+
+def threshold_codes(prefix="10"):
+    """Station codes in the threshold file; Han basin codes start with 10."""
+    df = pd.read_csv(CACHE / "thresholds" / "wlobshmnt.csv", encoding="cp949", dtype=str)
+    c = df.iloc[:, 0].str.strip()
+    return sorted(set(c[c.str.startswith(prefix)]))
 
 
 def info(kind, codes):
@@ -66,8 +78,10 @@ def info(kind, codes):
             print(f"info {kind} {i + 1}/{len(codes)}", flush=True)
 
 
-def hourly(kind, codes):
+def hourly(kind, codes, only=""):
     months = [(y, m) for y in YEARS for m in MONTHS]
+    if only:
+        months = [(int(x[:4]), int(x[4:])) for x in only.split(",")]
     t0 = time.time()
     for i, c in enumerate(codes):
         for y, m in months:
@@ -85,12 +99,21 @@ def main():
     ap.add_argument("cmd", choices=["lists", "info", "hourly"])
     ap.add_argument("kind", nargs="?", choices=["rf", "wl"])
     ap.add_argument("--codes", default="")
+    ap.add_argument("--months", default="", help="e.g. 202208; default JJAS 2021-2025")
     a = ap.parse_args()
-    rf, wl = lists()
+    rf = lists()
     if a.cmd == "lists":
+        print("wl with thresholds (Han):", len(threshold_codes()))
         return
-    codes = a.codes.split(",") if a.codes else [s["obscd"] for s in (rf if a.kind == "rf" else wl)]
-    (info if a.cmd == "info" else hourly)(a.kind, codes)
+    codes = a.codes.split(",") if a.codes else (
+        [s["obscd"] for s in rf] if a.kind == "rf" else threshold_codes())
+    if a.kind == "rf" and not a.codes and a.cmd == "hourly":
+        # KHNP dam-area gauges (29) are left out of round 1 to keep the throttled pull short
+        codes = [s["obscd"] for s in rf if s.get("mngorg") != "한국수력원자력"]
+    if a.cmd == "info":
+        info(a.kind, codes)
+    else:
+        hourly(a.kind, codes, a.months)
 
 
 if __name__ == "__main__":
