@@ -265,8 +265,13 @@ round 2 (E-G, `analysis/cover_v2.py`), round 3 (H-K, `analysis/cover_v3.py`), K2
 - **Fresh readers (360 px card and title, three each).** R1: Seoul yes; rain "partly"; all three
   said the added streaks look painted on. R1 bare: Seoul yes (one: "looks like a real photo, not
   AI-made"); rain weak ("overcast evening", "storm coming"); two called the haze and grade
-  "filter-like" or stock. Neither passed cleanly, so nothing was written into the blog; the owner
-  decides (status at the end of this session).
+  "filter-like" or stock. Neither passed cleanly, so it went back to the owner.
+- **Decision (owner, 2026-12-18, about 17:30 KST): R1 bare is the post cover.** It is
+  `docs/figures/cover_r1_bare.png` = the blog's `img/posts/20261228/cover.png` (thumb by the
+  blog's `scripts/thumbs.py`), image_alt: "Night aerial of Seoul and the Han River under a heavy
+  summer storm, with rain veils over the distant city. AI-generated photo (Gemini); signs removed
+  in code." Built by `uv run python analysis/cover_v3.py r` from the saved plate
+  `.cache/plates/r1.png`; to rebuild it exactly, keep that plate (it is not in git).
 - **Plates are gitignored.** `.cache/plates/*.png` (about 8 MB each) come from Vertex AI Gemini
   image generation (the project in `GOOGLE_CLOUD_PROJECT`, model `gemini-3.1-flash-image`, 2K,
   16:9) through `analysis/cover_plate.py`; every call, its estimated cost and its full prompt are
