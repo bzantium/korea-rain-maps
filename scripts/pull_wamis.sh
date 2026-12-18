@@ -13,4 +13,4 @@ py info wl
 WL=$(uv run python analysis/select_stage.py)
 py hourly wl --codes "$WL" --months 202206,202207,202208,202209,$HELD
 # The Han-basin rain gauges (py info rf; py hourly rf ...) were a fallback truth set while the KMA
-# key was pending; no result uses them (docs/notes.md, parked).
+# key was pending; no result uses them (parked).
