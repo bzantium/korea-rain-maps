@@ -1,4 +1,4 @@
-# Cover loop F5 (fresh reader 1 of 3, rendered page, 2026-12-18)
+# Cover loop F6 (fresh reader 1 of 3, rendered page, 2026-12-18)
 
 Reader: a new subagent given only the home card and the rendered page screenshots.
 
