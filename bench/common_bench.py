@@ -23,8 +23,10 @@ SPLIT_PRODUCTS = {"heldout_2024_2025": data.PRODUCTS, "train_2022": data.PRODUCT
 def load(years, min_avail=0.9, products=None, nbhd=0):
     hours = kst_hours(years)
     meta, g = data.gauges(hours)
+    qc = dict(meta.attrs.get("qc", {}), n_stations_before_avail=int(g.shape[1]))
     keep = (np.isfinite(g).mean(0) >= min_avail)
     meta, g = meta[keep].reset_index(drop=True), g[:, keep]
+    meta.attrs["qc"] = qc
     prods = {p: data.product_at(p, meta.lat_dd.values, meta.lon_dd.values, hours, nbhd)
              for p in (products or data.PRODUCTS)}
     day = ((hours - pd.Timedelta(minutes=1)).normalize())

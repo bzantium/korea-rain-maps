@@ -7,9 +7,10 @@ cd "$(dirname "$0")/.."
 export RUN_TAG
 # No GIT_SHA export: the harness reads it from git itself and adds "-dirty" for uncommitted changes.
 export BENCH_OUT="results/raw/$RUN_TAG"
+export GAUGES="${GAUGES:-kma}" BENCH_ENV="GAUGES"
 mkdir -p "$BENCH_OUT"
 # One process per workload, so a crash or a warm cache in one can't affect the next.
-for b in bench/e0_alignment.py bench/e1_detection.py bench/e2_heavy.py bench/e3_river.py bench/e6_fss.py; do
+for b in bench/e0_alignment.py bench/e0b_asos_check.py bench/e1_detection.py bench/e2_heavy.py bench/e3_river.py bench/e6_fss.py; do
   name="$(basename "$b" .py)"
   echo "== $b"
   if ! (cd bench && BENCH_OUT="../$BENCH_OUT" ~/.local/bin/heavy uv run python "$name.py") 2>&1 | tee "$BENCH_OUT/$name.log"; then

@@ -92,8 +92,11 @@ def hourly(kind, codes, only=""):
             e = s + pd.offsets.MonthEnd(0)
             # one day either side, so KST hour 01 of the 1st and the last hour are covered
             s, e = s - pd.Timedelta(days=1), e + pd.Timedelta(days=1)
-            cached(OUT / "hourly" / kind / c / f"{y}{m:02d}.json",
-                   f"{BASE}/{kind}_hrdata?obscd={c}&startdt={s:%Y%m%d}&enddt={e:%Y%m%d}&output=json")
+            try:
+                cached(OUT / "hourly" / kind / c / f"{y}{m:02d}.json",
+                       f"{BASE}/{kind}_hrdata?obscd={c}&startdt={s:%Y%m%d}&enddt={e:%Y%m%d}&output=json")
+            except RuntimeError as err:  # a station-month WAMIS never answers: skip, don't stall
+                print(f"hourly {kind} {c} {y}{m:02d}: {err}, skipped", flush=True)
         print(f"hourly {kind} {c} {i + 1}/{len(codes)} {(time.time() - t0) / 60:.1f} min", flush=True)
 
 

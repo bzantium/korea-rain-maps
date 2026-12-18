@@ -156,8 +156,41 @@ def failures(dirs):
     return ["source", "error"], rows
 
 
+def asos_check(dirs):
+    header = ["n_pairs", "n_stations", "share_equal_0p05", "corr", "max_abs_diff", "sum_ratio", "source"]
+    rows = [[d["n_pairs"], d["n_stations"], r3(d["share_equal_0p05"]), r3(d["corr"]), r3(d["max_abs_diff"]),
+             r3(d["sum_ratio_awsh_over_sfctm3"]), f"{t}/{r}"] for t, r, d in runs(dirs) if r.startswith("e0b_")]
+    return header, rows
+
+
+def qc(dirs):
+    header = ["split", "gauge_source", "n_gauges_scored", "n_coarse", "stations_before_avail", "ok", "missing",
+              "incomplete", "inconsistent", "over_bound", "isolated_spikes", "stations_moved", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if rel.startswith("e1_") and not d.get("failed") and d.get("qc"):
+            q = d["qc"]
+            rows.append([d["split"], d.get("gauge_source", ""), d["n_gauges"], d.get("n_coarse", ""),
+                         q.get("n_stations_before_avail", ""), q.get("ok", ""), q.get("missing", ""),
+                         q.get("incomplete", ""), q.get("inconsistent", ""), q.get("over_bound", ""),
+                         q.get("isolated_spikes", ""), q.get("stations_moved", ""), f"{tag}/{rel}"])
+    return header, rows
+
+
+def era5_shift(dirs):
+    header = ["split", "threshold_mmh", "era5_lag0_csi", "era5_plus1h_csi", "pardig_nrt_csi", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if rel.startswith("e1_") and not d.get("failed") and d.get("era5_shift_sensitivity_csi"):
+            for t, v in d["era5_shift_sensitivity_csi"].items():
+                rows.append([d["split"], float(t), r3(v["era5_lag0"]), r3(v["era5_plus1h"]), r3(v["pardig_nrt"]),
+                             f"{tag}/{rel}"])
+    return header, rows
+
+
 TABLES = {"alignment": alignment, "case_seoul": case_seoul, "detection": detection, "ceiling": ceiling,
-          "diurnal": diurnal, "heavy": heavy, "river": river, "fss": fss, "latency": latency, "failures": failures}  # name -> function; name is the TSV and AUTO key
+          "diurnal": diurnal, "heavy": heavy, "river": river, "fss": fss, "latency": latency, "failures": failures,
+          "asos_check": asos_check, "qc": qc, "era5_shift": era5_shift}  # name -> function; name is the TSV and AUTO key
 
 
 # ------------------------------------------------------------------------------------ plumbing

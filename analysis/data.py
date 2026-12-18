@@ -70,7 +70,21 @@ def series(kind, code, field, hours):
     return out
 
 
-def gauges(hours, min_frac=0.0):
+def gauges(hours, min_frac=0.0, source=None):
+    """(meta, matrix hours x stations), mm per hour. Source from GAUGES env: `kma` (ASOS + AWS
+    nationwide, analysis/kma.py, the main truth set) or `wamis` (Han-basin gauges, keyless)."""
+    source = source or os.environ.get("GAUGES", "kma")
+    if source == "kma":
+        import kma_gauges  # noqa: PLC0415
+        meta, m = kma_gauges.gauges(hours)
+        keep = np.isfinite(m).mean(0) > min_frac
+        out = meta[keep].reset_index(drop=True)
+        out.attrs = meta.attrs
+        return out, m[:, keep]
+    return wamis_gauges(hours, min_frac)
+
+
+def wamis_gauges(hours, min_frac=0.0):
     """(meta, matrix hours x stations) of Han-basin rain gauges, mm per hour."""
     meta = station_info("rf")
     if meta.empty:

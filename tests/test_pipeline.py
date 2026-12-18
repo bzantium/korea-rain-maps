@@ -39,3 +39,26 @@ def test_refresh_docs(tmp_path, monkeypatch):
     monkeypatch.setattr(summary, "DOC", str(doc))
     assert summary.refresh_docs({"t": (["a", "b"], [[1, 2.5]])}) == ["t"]
     assert "| 1 | 2.5 |" in doc.read_text() and "old" not in doc.read_text()
+
+
+def test_kma_qc_rule(tmp_path, monkeypatch):
+    """awsh rows -> QC codes: ok, missing (-99), incomplete (QCM < 55), inconsistent, over bound."""
+    import gzip
+    import kma_gauges
+    monkeypatch.setattr(kma_gauges, "KMA", tmp_path)
+    monkeypatch.setattr(kma_gauges, "NPY", tmp_path / "npy")
+    (tmp_path / "awsh").mkdir()
+    rows = [  # TM STN RE_SUM RE_QCM RN_DAY MI RN_HR1 MI RN_60M_MAX MI QCM RN_15M_MAX MI QCM
+        "202208080100 1 0 60 1.0 0 1.5 -60 1.5 0 60 1.0 0 60",
+        "202208080100 2 0 60 -99.0 -99 -99.0 -60 -99.0 -99 0 -99.0 -99 0",
+        "202208080100 3 0 60 1.0 0 2.0 -60 2.0 0 40 1.0 0 40",
+        "202208080100 4 0 60 9.0 0 9.0 -60 3.0 0 60 1.0 0 60",
+        "202208080100 5 0 60 200.0 0 160.0 -60 160.0 0 60 50.0 0 60",
+        "202208090000 1 0 60 7.0 0 0.5 -60 0.5 0 60 0.5 0 60",
+    ]
+    with gzip.open(tmp_path / "awsh" / "20220808.txt.gz", "wt") as f:
+        f.write("\n".join(rows) + "\n")
+    stn, rn, ok = kma_gauges._day(pd.Timestamp("2022-08-08"))
+    assert stn.tolist() == [1, 2, 3, 4, 5]
+    assert ok[0].tolist() == [1, 0, 2, 3, 4]
+    assert rn[0, 0] == 1.5 and rn[23, 0] == 0.5      # 00:00 of the next day is hour-end 24

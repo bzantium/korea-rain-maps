@@ -8,7 +8,7 @@ CI: 1,000 day-block bootstrap resamples of PARDIG NRT minus each other product.
 import numpy as np
 
 import harness
-from common_bench import SPLITS, SPLIT_PRODUCTS, load
+from common_bench import SPLITS, SPLIT_PRODUCTS, data, load
 from metrics import THRESHOLDS, boot_diff, counts_by_day, scores
 
 for split, years in SPLITS.items():
@@ -21,7 +21,9 @@ for split, years in SPLITS.items():
     for p in prods_names:
         common &= np.isfinite(prods[p])
     out = {"split": split, "years": years, "n_gauges": int(g.shape[1]),
-           "n_gauge_hours": int(common.sum()), "thresholds": {}}
+           "n_gauge_hours": int(common.sum()), "thresholds": {},
+           "gauge_source": data.os.environ.get("GAUGES", "kma"), "qc": meta.attrs.get("qc", {}),
+           "n_coarse": int(meta.whole_mm.sum())}
     whole = meta.whole_mm.values[None, :]
     for t in THRESHOLDS:
         mask = common & ~whole if t < 1 else common
@@ -34,6 +36,20 @@ for split, years in SPLITS.items():
                 row[p]["pardig_minus_this_ets_ci"] = boot_diff(c["pardig_nrt"], c[p], key="ets")
         out["thresholds"][str(t)] = row
         print(split, t, {p: round(row[p]["csi"], 3) for p in prods_names}, flush=True)
+
+    # E0 found ERA5's lag curve flat with its maximum at +1-2 h (a timing bias of the model, not
+    # a clock error: PARDIG and IMERG peak sharply at 0). Sensitivity: ERA5 read one hour later.
+    if "era5" in prods_names:
+        e5 = np.full_like(prods["era5"], np.nan)
+        e5[:-1] = prods["era5"][1:]
+        e5[1:][np.diff(hours.values).astype("timedelta64[h]").astype(int) != 1] = np.nan
+        sens = {}
+        for t in (1, 10, 30):
+            m1 = common & np.isfinite(e5)
+            sens[str(t)] = {"era5_lag0": scores(counts_by_day(g, prods["era5"], t, day_idx, nd, m1).sum(1))["csi"],
+                            "era5_plus1h": scores(counts_by_day(g, e5, t, day_idx, nd, m1).sum(1))["csi"],
+                            "pardig_nrt": scores(counts_by_day(g, prods["pardig_nrt"], t, day_idx, nd, m1).sum(1))["csi"]}
+        out["era5_shift_sensitivity_csi"] = sens
 
     # E1c: one gauge predicting another gauge in the same PARDIG cell
     ci = np.rint((meta.lat_dd.values - 33.0) / 0.1).astype(int) * 1000 + \
