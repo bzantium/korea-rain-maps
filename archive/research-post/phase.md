@@ -14,6 +14,6 @@
 - [x] draft-review-2 (optional): draft review, round 2 | evidence: docs/reviews/D4/
 - [x] cover-loop: fresh readers on the rendered page, cover included | evidence: docs/reviews/F6/, F7/, F8/
 - [x] repo-review: Phase 4 repo review, fix mode | evidence: docs/reviews/R5/
-- [ ] blog-pr: preview checked, blog PR open, not merged | evidence: PR not opened (owner: no push before Gate B); branch post/korea-rain-maps local in worktree ~/project/bzantium.github.io-korea-rain-maps; preview checked 2026-12-18 (jekyll build --future, desktop and 390 px, light and dark, no horizontal scroll)
-- [ ] gate-b: Gate B report sent | evidence: docs/journal.md Gate B <YYYY-MM-DD>
-- [ ] repo-public (optional, owner): the owner approved going public | evidence: docs/brief.md going public <YYYY-MM-DD>
+- [x] blog-pr: preview checked, blog PR open, not merged | evidence: https://github.com/bzantium/bzantium.github.io/pull/119, preview https://post-korea-rain-maps-bzantium-preview.bzantium-lab.workers.dev/posts/korea-rain-maps/
+- [x] gate-b: Gate B report sent | evidence: docs/journal.md Gate B 2026-12-18
+- [x] repo-public (optional, owner): the owner approved going public | evidence: docs/brief.md going public 2026-12-18

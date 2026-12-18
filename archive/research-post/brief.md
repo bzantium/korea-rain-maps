@@ -157,7 +157,7 @@
   out 2026-12-25 09:00 KST and can be linked as the earlier post. Gate B well before then (the
   owner merges); the companion repo must be public by publish time (owner's call at Gate B).
 - **Published:** not yet; **Announced:** not yet
-- **Going public:** not yet
+- **Going public:** 2026-12-18, owner approved (trim PR #1 merged, history rewritten earlier); blog PR #119 to merge the same day, publishing 2026-12-28 09:00 KST
 
 ## Data access
 
