@@ -168,6 +168,6 @@ Full table in `results/probe/access.md` (probes in `results/probe/access/`).
   (`gs://weatherbench2/datasets/fgn/2022-1440x721.zarr`, CC BY) vs KMA KIM/LDAPS vs ECMWF ENS at
   1-3 days against gauges, upbeat about the Google model and never disparaging KMA. If not,
   skip and note it in notes.md. WeatherNext 3 (pending access) could extend it to 2024-2025.
-- **Key:** arrives as `KMA_APIHUB_KEY` in ~/.zshrc; read only by eval of that one export line,
+- **Key:** arrives as `KMA_APIHUB_KEY` in ~/.secrets (mode 600, sourced by ~/.zshrc); read only by eval of that one export line,
   never printed. Phase 2 starts now with the keyless parts (WAMIS Han basin, PARDIG, IMERG,
   ERA5), E0 first.
