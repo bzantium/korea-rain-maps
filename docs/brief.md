@@ -240,3 +240,64 @@ The owner approved all four Gate B recommendations:
    flips it later).
 4. The coordinator pushes the blog branch and opens the PR once it is final.
 
+
+## Cover redraw after Gate B (2026-12-18, about 16:00 to 17:30 KST, via the coordinator)
+
+The owner found cover D dull and not about rain. Candidates since then, all with no words:
+round 2 (E-G, `analysis/cover_v2.py`), round 3 (H-K, `analysis/cover_v3.py`), K2a/K2b and R1
+(`cover_v3.py`). All of them (and A-D) are on one small sheet, `docs/figures/covers_all.jpg`.
+
+- **Where the full-size candidates are.** To keep the repo small before it goes public, only the
+  current best photo cover (`docs/figures/cover_r1_bare.png`) and the sheet are in git. The
+  full-size PNGs of A-K, K2a, K2b, R1 and the old contact sheets (covers.png, covers_v2.png,
+  covers_v3.png) are archived locally in `.cache/cover_archive/` (gitignored), and every one can
+  be re-rendered: `uv run python analysis/cover.py` (A-D), `analysis/cover_v2.py` (E-G),
+  `analysis/cover_v3.py h i j k`, `... k2`, `... r` (these write into docs/figures; don't commit
+  the extra files).
+- **Owner's choice (2026-12-18): K, as a mood cover.** "Seoul in a downpour", a photographic
+  aerial of the Han River at night in heavy rain; the title carries the claim; no markers. K2
+  (K without its light columns, plate `south1`) read as rain and as Seoul, but three rounds of
+  fresh readers called its rain "a filter laid on top" and its finish "glossy, AI or stock".
+  The owner then asked for new, natural plates (r1-r3). r2 and r3 carry garbled Korean lettering
+  on buildings and were set aside; r1 has three small spots of fake writing or a sign, painted
+  over in code (`R1_PATCHES`). R1 adds light touches (rain veils over the far city, bloom, sparse
+  near streaks); R1 bare is the plate alone.
+- **Fresh readers (360 px card and title, three each).** R1: Seoul yes; rain "partly"; all three
+  said the added streaks look painted on. R1 bare: Seoul yes (one: "looks like a real photo, not
+  AI-made"); rain weak ("overcast evening", "storm coming"); two called the haze and grade
+  "filter-like" or stock. Neither passed cleanly, so nothing was written into the blog; the owner
+  decides (status at the end of this session).
+- **Plates are gitignored.** `.cache/plates/*.png` (about 8 MB each) come from Vertex AI Gemini
+  image generation (the project in `GOOGLE_CLOUD_PROJECT`, model `gemini-3.1-flash-image`, 2K,
+  16:9) through `analysis/cover_plate.py`; every call, its estimated cost and its full prompt are
+  in `logs/cover_plates.tsv` (also gitignored). Nine plates cost about USD 0.60. The model is not
+  deterministic: a cover can only be rebuilt exactly from its saved plate. To make a new one:
+
+      GOOGLE_CLOUD_PROJECT=<project> uv run python analysis/cover_plate.py r1 "<prompt>"
+
+  The `r1` prompt (r2 and r3 used the same): "Natural, documentary-style photograph, not HDR,
+  low contrast, muted colors, slightly soft focus, shot on a full-frame camera at night: an oblique
+  aerial view from a high-rise over the wide Han River in Seoul, South Korea, during a heavy
+  summer monsoon downpour. Bridges cross the river and riverside roads run along both banks, dense
+  apartment blocks on both sides, low mountains fading into the clouds in the background. The rain
+  is seen as grey veils and sheets of falling water and thick mist that soften and blur the city
+  lights into halos, not as drawn streaks. The river surface is rough and dull, pocked with rain
+  ripples, with blurred reflections. Overcast sky with low heavy clouds lit faintly orange by the
+  city. Realistic, understated, like a press photo of a rainstorm. No text, no signs, no letters,
+  no logos, no watermark."
+  The `south1` prompt (K, K2): "Photograph, high aerial view at night from above the north bank
+  of the Han River in Seoul, South Korea, looking south across the wide river toward the dense
+  apartment towers and office buildings of the southern districts, with dark mountains on the far
+  horizon. The river runs horizontally across the lower middle of the frame, long lit bridges
+  cross it, riverside expressways glow along both banks. An intense summer monsoon downpour: heavy
+  visible rain streaks, low dark storm clouds, wet glowing roads, city lights reflected and
+  smeared on the wet streets and the rain-rippled river, misty rain haze in the distance.
+  Realistic, cinematic, deep blue and sodium orange tones. Absolutely no text, no letters, no
+  signs with writing, no logos, no watermark, no captions." The other prompts (p1, nadir1,
+  across1, south2, guided1; guided1 also takes the layout from `cover_v3.py guide`) are in the log.
+- **Check every new plate at full size** for text, logos or garbled signs, and reject it or paint
+  them over in code.
+- **OSM data:** H, I and J draw the Han River and major roads from OpenStreetMap
+  (`analysis/seoul_geom.py`, cached under `.cache/osm/`) and would need "© OpenStreetMap
+  contributors". K, K2 and R1 use no OSM geometry, so they need no OSM credit.
+- **Disclosure:** a photo cover's image_alt says "AI-generated photo (Gemini), composited in code".
