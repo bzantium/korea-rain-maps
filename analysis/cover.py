@@ -10,7 +10,10 @@ the real Seoul hour (2022-08-08, hour ending 21:00 KST; results/raw/cpu-2026-12-
   C  a river staff gauge in the water, rain falling on it as map pixels and as drops into a
      funnel gauge on the bank
 
-    uv run python analysis/cover.py      # docs/figures/cover_[abc].png and docs/figures/covers.png
+  D  the same hour on PARDIG (left) and IMERG Final (right), same scale and radar colours, the
+     gauges as caps coloured by their own reading: one map lights up the storm, the other barely
+
+    uv run python analysis/cover.py      # docs/figures/cover_[abcd].png and docs/figures/covers.png
 """
 import json
 import math
@@ -200,9 +203,50 @@ def candidate_c():
     return fig
 
 
+def _grid_scene(ax, s, key, cx, width, kk=0.17, ymax_mm=42.0):
+    """one map's cells for the Seoul hour as prisms, gauges as caps coloured by their reading,
+    centred at screen x = cx and fitted into `width` units (both maps share the height scale)."""
+    f = D[key]
+    la, lo, mm = np.array(f["lat"]), np.array(f["lon"]), np.array(f["mm"], float)
+    ni, nj = lo.size, la.size
+    cs, sn = math.cos(math.radians(ANG)), math.sin(math.radians(ANG))
+    xmin, xmax = -nj * cs, ni * cs
+    ymax = (ni + nj) * sn + ymax_mm * kk
+    c = min(width / (xmax - xmin), 84 / ymax)
+    k = kk * c
+    x0 = cx - (xmin + xmax) / 2 * c
+    y0 = 45 - ymax * c / 2
+    g = D["gauges"]
+    items = [(ii + jj + 1.0, "cell", (ii, jj, mm[jj, ii])) for jj in range(nj) for ii in range(ni)]
+    for a, b, v in zip(g["lat"], g["lon"], g["mm"]):
+        gi = (b - (lo[0] - 0.05)) / 0.1
+        gj = (a - (la[0] - 0.05)) / 0.1
+        if 0.15 <= gi < ni - 0.15 and 0.15 <= gj < nj - 0.15:
+            items.append((gi + gj + 0.2, "gauge", (gi, gj, v)))
+    for depth, kind, pay in sorted(items, key=lambda t: -t[0]):
+        z = 3 + (40 - depth) * 0.1
+        if kind == "cell":
+            ii, jj, v = pay
+            _prism(ax, ii, jj, max(v, 0.3), x0, y0, c, k, rc(v), pk.shade(s.bg, -0.04), z)
+        else:
+            gi, gj, v = pay
+            base = max(mm[int(gj), int(gi)], 0.3)
+            x, y = _iso(gi, gj, base, x0, y0, c, k)
+            ax.add_patch(Ellipse((x, y), 1.5, 0.65, facecolor=rc(v), edgecolor=s.ink2, lw=0.45, zorder=z + 0.05))
+
+
+def candidate_d():
+    """the same Seoul hour on two maps, same scale and colours: PARDIG (left) lights up the storm
+    the gauges (caps) report, IMERG Final (right) barely does. No tube: the difference is the map."""
+    fig, ax, s = pk.cover_canvas("paper")
+    _grid_scene(ax, s, "pardig_nrt", 41, 78)
+    _grid_scene(ax, s, "imerg_final", 119, 78)
+    return fig
+
+
 if __name__ == "__main__":
     paths = []
-    for name, fn in (("a", candidate_a), ("b", candidate_b), ("c", candidate_c)):
+    for name, fn in (("a", candidate_a), ("b", candidate_b), ("c", candidate_c), ("d", candidate_d)):
         with pk.theme("light"):
             fig = fn()
         p = os.path.join(FIG, f"cover_{name}.png")
