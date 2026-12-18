@@ -42,7 +42,7 @@ def csi_by_intensity(size="blog"):
     fig, ax = pk.figure(size, title="PARDIG sees more of the rain at every intensity",
                         subtitle="Critical success index at 639 KMA gauges, hourly, June-September "
                                  "2024-2025 (years PARDIG did not train on)",
-                        note="Source: results/detection.tsv, results/ceiling.tsv", right=1.35)
+                        note="Source: korea-rain-maps, results/detection.tsv and ceiling.tsv; gauges: KMA", right=1.35)
     pk.style_axes(ax, "CSI (1 = perfect)", yfmt="{:.1f}")
     pk.category_axis(ax, [f"{x:g}" for x in thr], "rain at the gauge, at least (mm/h)")
     ax.set_ylim(0, 0.72)
@@ -65,7 +65,7 @@ def seoul_map(size="blog"):
                          title="Both maps soften Seoul's worst hour; PARDIG keeps more of it",
                          subtitle="Hour ending 21:00 KST, 2022-08-08. Squares: map cells (0.1 deg). "
                                   "Circles: 74 KMA gauges. One colour scale.",
-                         note="Source: results/raw/cpu-2026-12-18/e0c_seoul_map.json", right=1.1)
+                         note="Source: korea-rain-maps, E0c; gauges: KMA", right=1.1)
     from matplotlib.colors import LinearSegmentedColormap, PowerNorm
     cm = LinearSegmentedColormap.from_list("rain", [t.bg] + list(t.seq) + [t.orange])
     norm = PowerNorm(0.5, vmin=0, vmax=140)
@@ -97,7 +97,7 @@ def heavy_ratio(size="blog"):
                         title="In heavy hours every map reads low; PARDIG least",
                         subtitle="Median of gauge / map in hours when a gauge reads 30 mm/h or more, "
                                  "2024-2025 (2,759 gauge-hours); lower is better",
-                        note="Source: results/heavy.tsv", left=1.6, right=1.0)
+                        note="Source: korea-rain-maps, results/heavy.tsv; gauges: KMA", left=1.6, right=1.0)
     floor = float(rows[0]["floor_cell_mean_loo"])
     ys = list(range(len(order)))[::-1]
     for y, p in zip(ys, order):
