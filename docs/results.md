@@ -27,7 +27,11 @@ from `results/*.tsv`. The text around them is written by hand. Provenance of eve
   copy against the same cached data and matched the committed raws bit for bit (only `_meta`
   differs); E4b reads live server timestamps and cannot be rerun. E0c, E2b and E7 were run by
   hand, not through `run_all.sh` (no RUN_TAG in `_meta.env`, no log). E3 was rerun at 15:01 after
-  the 2022 stage months were added and replaced the 14:39 file (kept in git history, 66dde5b).
+  the 2022 stage months were added and replaced the 14:39 file (kept in git history: commit 66dde5b, now 76991e8).
+- **History rewrite (2026-12-18, before going public):** raw WAMIS/HRFCO API responses, copied KMA
+  spec files and a home path in two logs were removed from every commit, so commit hashes changed.
+  `_meta.git_sha` values in the raw files are the old hashes; `results/sha_map.tsv` maps them to
+  the rewritten commits.
 
 ## E0. Do all clocks line up?
 

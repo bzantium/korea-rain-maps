@@ -222,3 +222,14 @@
   to the coordinator); gate-b box stays open until the PR exists.
 - **Trim:** deferred until the owner's Gate B decisions (cover, the "6-7 h" clause, history
   rewrite), since trim needs the final post text.
+
+## 2026-12-18 late: history rewrite
+
+- `git filter-repo` (backup mirror kept outside the repo) removed `results/probe/access/wamis_*`,
+  `spec_*.yml` and `hrfco_*` from every commit and replaced the absolute home path in two logs;
+  all branches (master, trim) rewritten. `results/sha_map.tsv` maps the old `_meta.git_sha`
+  values to the new commits.
+- Full-history scan after the rewrite: 258 blobs, no removed path in any tree, KMA key 0 hits,
+  Earthdata password 0 hits, `/home/` only in two generic template examples (`/home/someone`,
+  `/home/...`), every commit authored and committed by bzantium (noreply), no trailers;
+  check_secrets.sh rc 0 (only `token="anon"`); pytest 6 passed. No remote is configured.
