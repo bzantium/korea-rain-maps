@@ -39,6 +39,7 @@ for split, years in SPLITS.items():
             row[p]["n_product_hours"] = int(ps.sum())
         # floors
         fl_mean, fl_pair = [], []
+        dense = np.zeros(g.shape[1], bool)     # gauges in cells with 3+ gauges (the floor's own set)
         for c in np.unique(ci):
             mem = np.where(ci == c)[0]
             if mem.size < 2:
@@ -50,14 +51,28 @@ for split, years in SPLITS.items():
                     ok = s & np.isfinite(g[:, b])
                     fl_pair += list(g[ok, a] / np.maximum(g[ok, b], 0.1))
                 if mem.size >= 3:
-                    cm = np.nanmean(g[:, mem], axis=1)
-                    fl_mean += list(g[s, a] / np.maximum(cm[s], 0.1))
-        row["floor_gauge_pair"] = {"median_ratio": float(np.median(fl_pair)) if fl_pair else None, "n": len(fl_pair)}
-        row["floor_cell_mean"] = {"median_ratio": float(np.median(fl_mean)) if fl_mean else None, "n": len(fl_mean)}
+                    # leave-one-out: the gauge being scored is not part of its own cell mean (E2-3)
+                    cm = np.nanmean(g[:, [b for b in mem if b != a]], axis=1)
+                    ok = s & np.isfinite(cm)
+                    fl_mean += list(g[ok, a] / np.maximum(cm[ok], 0.1))
+                    dense[a] = True
+        def spread(v):
+            return [float(np.percentile(v, 25)), float(np.percentile(v, 75))] if v else None
+        row["floor_gauge_pair"] = {"median_ratio": float(np.median(fl_pair)) if fl_pair else None, "n": len(fl_pair),
+                                   "iqr": spread(fl_pair)}
+        row["floor_cell_mean"] = {"median_ratio": float(np.median(fl_mean)) if fl_mean else None, "n": len(fl_mean),
+                                  "iqr": spread(fl_mean), "leave_one_out": True}
+        # the product ratios on the floor's own gauges, so floor and ratio share one population
+        sd = sel & dense[None, :]
+        row["n_gauge_hours_dense_cells"] = int(sd.sum())
+        for p in names:
+            row[p]["median_ratio_dense_cells"] = med_ratio(g[sd], prods[p][sd])
         f = row["floor_cell_mean"]["median_ratio"] or row["floor_gauge_pair"]["median_ratio"]
         for p in names:
             r = row[p]["median_ratio"]
             row[p]["excess_over_floor"] = (r / f) if (r and f) else None
+            rd = row[p]["median_ratio_dense_cells"]
+            row[p]["excess_over_floor_dense_cells"] = (rd / f) if (rd and f) else None
         out["by_threshold"][str(t)] = row
         print(split, t, row["n_gauge_hours"], {p: round(row[p]["median_ratio"] or 0, 2) for p in names},
               "floor", row["floor_cell_mean"], row["floor_gauge_pair"], flush=True)
