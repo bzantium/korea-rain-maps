@@ -9,12 +9,12 @@ from `results/*.tsv`. The text around them is written by hand. Provenance of eve
 
 - **Ground truth:** KMA ASOS + AWS hourly rain from API Hub `awsh.php var=RN` (RN_HR1, the
   total for the hour ending at the stated KST hour), every station inside the area all four maps
-  cover (33.0-38.75 N, 125.5-129.8 E), QC rule in `docs/plan.md` ("QC rule") and
+  cover (33.0-38.75 N, 125.5-129.8 E), QC rule below ("Gauge QC counts") and
   `analysis/kma_gauges.py`. Tipping-bucket stations (0.5 mm steps) are left out of the 0.1 mm/h
   threshold. A station enters a split if it has a value for at least 90% of its hours. The ASOS
   rows match ASOS `kma_sfctm3` exactly (E0b). Source: 기상청 (KOGL type 1); raw files are not
   committed, except the one hour of KMA gauge values behind the Seoul figure (E0c, 74 gauges). The keyless WAMIS Han-basin gauges (KMA, Ministry, K-water) were the planned
-  fallback while the key was pending; no result here uses them (parked, `docs/notes.md`).
+  fallback while the key was pending; no result here uses them (parked).
 - **Maps:** PARDIG NRT (Google DeepMind, `gs://pardig_1`, 15-min, 0.1 deg), IMERG V07 Early and
   Final half-hourly (NASA GES DISC), ERA5 hourly `tp` (Google's ARCO copy, 0.25 deg). Each is read
   in the grid cell that contains the gauge and summed to the same KST hour (`analysis/data.py`).
@@ -73,7 +73,15 @@ Share of ASOS station-hours where the two feeds differ by at most 0.05 mm; the f
 | 1,283,864 | 94 | 0.99985 | 1.0 | 5.6 | 1.0 | cpu-2026-12-18/e0b_asos_check.json |
 <!-- /AUTO:asos_check -->
 
-### Gauge QC counts (station-hours, rule in docs/plan.md)
+### Gauge QC counts (station-hours)
+
+QC rule (fixed before scoring, `analysis/kma_gauges.py`): (1) RN_HR1 < 0 (-99) is missing;
+(2) RN_60M_QCM < 55 of 60 is missing (incomplete hour); (3) RN_HR1 > RN_60M_MAX + 0.5 is
+missing (inconsistent); (4) RN_HR1 > 150 mm is missing; (5) an hour >= 30 mm with no other
+station within 25 km at >= 3 mm in that hour or the hours either side is missing (isolated
+spike); (6) a station whose positive hours are almost all (>= 98%) multiples of 0.5 mm is
+`coarse` and stays out of the 0.1 mm/h threshold; (7) a station that moved more than 0.05 deg
+between the yearly `stn_inf` lists is dropped.
 
 <!-- AUTO:qc -->
 | split | gauge_source | n_gauges_scored | n_coarse | stations_before_avail | ok | missing | incomplete | inconsistent | over_bound | isolated_spikes | stations_moved | source |

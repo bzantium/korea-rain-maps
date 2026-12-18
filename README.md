@@ -71,8 +71,22 @@ October to December 2026 window in the post.
 pull/       one puller per source (PARDIG, IMERG, ERA5, KMA, WAMIS), cached in .cache/
 analysis/   readers and QC (data.py, kma_gauges.py), metrics, tables (summary.py), figures, cover
 bench/      one script per experiment (E0-E7), each writing results/raw/<RUN_TAG>/<name>.json
-docs/       results.md (every number), plan, brief, journal, review ledger
+docs/       results.md (every number), known_issues.md, figures/
+scripts/    pullers' wrappers, run_all.sh, post_snippet.py (the post's code block)
+archive/    research-post/: the plan, reviews and probes behind the post (see its INDEX.md)
 ```
+
+## What's here
+
+| Post section | Script | Raw file | Table |
+|---|---|---|---|
+| Four rain maps and 639 gauges (QC, clocks) | `bench/e0_alignment.py`, `bench/e0b_asos_check.py` | `results/raw/cpu-2026-12-18/e0_alignment.json`, `e0b_asos_check.json` | alignment, asos_check, qc |
+| PARDIG catches the most rain hours (CSI, ceiling) | `bench/e1_detection.py` | `e1_*_*.json` | detection, ceiling, diurnal, monthly_bias |
+| Read the wettest of nine cells (Seoul map, 3x3) | `bench/e0c_seoul_map.py`, `bench/e2b_nbhd.py` | `e0c_seoul_map.json`, `e2b_nbhd.json` | case_seoul, nbhd |
+| Every map reads a downpour low (ratios) | `bench/e2_heavy.py` | `e2_*_*.json` | heavy, qq |
+| A river rise, seen from orbit | `bench/e3_river.py`, `bench/e4b_delay.py` | `e3_river.json`, `e4b_delay.json` | river, river_paired, river_setup, delay |
+| Ten years at one gauge (code block, LR tip) | `scripts/post_snippet.py`, `bench/e7_lr_vs_nrt.py` | `results/probe/post_snippet.txt`, `e7_lr_vs_nrt.json` | lr_vs_nrt |
+| Figures and cover | `analysis/plots.py`, `analysis/cover.py` (cover D) | `docs/figures/` | |
 
 ## Known issues
 
