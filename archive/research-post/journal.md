@@ -233,3 +233,14 @@
   rule copied into results.md, README "What's here" map. Verify: pytest 6 passed;
   check_secrets.sh rc 0; run_all.sh syntax and every puller's --help run; summary.py regenerates
   the TSVs and results.md with no diff; every README and results.md link and path exists.
+
+## 2026-12-18 late: history rewrite
+
+- `git filter-repo` (backup mirror kept outside the repo) removed `results/probe/access/wamis_*`,
+  `spec_*.yml` and `hrfco_*` from every commit and replaced the absolute home path in two logs;
+  all branches (master, trim) rewritten. `results/sha_map.tsv` maps the old `_meta.git_sha`
+  values to the new commits.
+- Full-history scan after the rewrite: 258 blobs, no removed path in any tree, KMA key 0 hits,
+  Earthdata password 0 hits, `/home/` only in two generic template examples (`/home/someone`,
+  `/home/...`), every commit authored and committed by bzantium (noreply), no trailers;
+  check_secrets.sh rc 0 (only `token="anon"`); pytest 6 passed. No remote is configured.
