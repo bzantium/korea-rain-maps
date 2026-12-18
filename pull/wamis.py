@@ -73,7 +73,10 @@ def threshold_codes(prefix="10"):
 
 def info(kind, codes):
     for i, c in enumerate(codes):
-        cached(OUT / "info" / kind / f"{c}.json", f"{BASE}/{kind}_obsinfo?obscd={c}&output=json")
+        try:
+            cached(OUT / "info" / kind / f"{c}.json", f"{BASE}/{kind}_obsinfo?obscd={c}&output=json")
+        except RuntimeError as e:  # a station WAMIS never answers for; metadata only, so skip it
+            print(f"info {kind} {c}: {e}, skipped", flush=True)
         if i % 50 == 0:
             print(f"info {kind} {i + 1}/{len(codes)}", flush=True)
 
