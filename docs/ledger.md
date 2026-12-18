@@ -24,7 +24,7 @@
 | E2-11 | experiments | scope | low | repo | optional IMERG 2021/2023 pull still open in the journal | yes | closed in plan.md | done |
 | E2-12 | experiments | scope | medium | body | river section 600 words for a hypothesis false as registered | yes | freeze E3 after 2022 stage months; 300-400 words; with the owner's answer on E2-1 | done (owner 2026-12-18; E3 frozen after the 2022 stage months; river section about 400 words in the draft) |
 | E2-13 | experiments | scope | low | repo | E2t quantile mapping feeds no tip | unverified | closed; the 3x3 max in E2 is the tip's number | done |
-| D3-1 | draft | text | high | body | river numbers from the slow class, selected on the gauges' own lead (circular); table and paired line disagreed | yes | post uses matched small+medium (unselected): maps 5 h, gauges 4 h before delay; 3.8/0.7/0.5 h after; gauges 'about 4 h' goes to the owner (promise said 6-7 h) | done (owner question at Gate B) |
+| D3-1 | draft | text | high | body | river numbers from the slow class, selected on the gauges' own lead (circular); table and paired line disagreed | yes | post uses matched small+medium (unselected): maps 5 h, gauges 4 h before delay; 3.8/0.7/0.5 h after; gauges 'about 4 h' goes to the owner (promise said 6-7 h) | done (owner, Gate B: "about 4 hours ... under an hour") |
 | D3-2 | draft | experiment | medium | body | 3x3 maximum called a fix with no cost; heavy ratio gauge-picked only | yes | E2b ran: CSI +0.07 at 10 mm/h, -0.09 at 1 mm/h; heavy-rain habit only; map-picked sentence | done |
 | D3-3 | draft | text | medium | repo | delays off-season, backlog excluded, '4-5 h' understates PARDIG | yes | off-season clause in the post; 'about five hours later' | done |
 | D3-4 | draft | text | medium | body | small urban streams claim unsupported | yes | cut | done |
@@ -45,6 +45,6 @@
 | D4-5 | draft | text | medium | body | PARDIG totals about 25% low, unsaid | yes | summary row and one sentence | done |
 | D4-6 | draft | text | medium | body | brief wording 'river clause' in prose | yes | cut | done |
 | D4-7 | draft | text | medium | body | CSI paragraph number list | yes | point first | done |
-| D4-8 | draft | figure | medium | body | cover A draws the shortfall, not the promise | yes | cover loop and Gate B | open (cover loop) |
+| D4-8 | draft | figure | medium | body | cover A draws the shortfall, not the promise | yes | cover loop and Gate B | done (cover D, owner, Gate B) |
 | D4-9 | draft | text | low | body | four maps not named | yes | named | done |
 | D4-10 | draft | text | low | body | ending leans to slogan | yes | plain | done |

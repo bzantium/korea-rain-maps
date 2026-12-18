@@ -4,7 +4,9 @@ Google DeepMind's AI rain map PARDIG, NASA's IMERG (Early and Final) and ECMWF's
 every KMA rain gauge for every summer hour (June to September) and scored against what the gauge
 caught, plus a test on Han River flood-gauge rises with each map's real publishing delay. In
 2024-2025, years PARDIG did not train on, PARDIG catches the most rain hours at every intensity
-and loses the least rain in a downpour. The story is in
+and loses the least rain in a downpour. On small and medium Han River streams, real-time gauges
+keep about 4 hours of warning after publishing delay (3.8 h median); the maps give under an hour
+(IMERG Early 0.7 h, PARDIG 0.5 h). The story is in
 [the blog post](https://bzantium.github.io/posts/korea-rain-maps/). This is the analysis behind
 it, not a library.
 

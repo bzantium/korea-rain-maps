@@ -10,11 +10,12 @@
 - **Reader:** developers and data people in or around Korea who need rainfall data (hydrology,
   mobility, insurance, agriculture, disaster apps) and have heard of Google's new open AI weather
   datasets but not used them; they know what a rain map is, not what CSI is.
-- **Promise (E1-E3 round 1; river clause changed by the owner 2026-12-18):** among the free
+- **Promise (E1-E3 round 1; river clause changed by the owner 2026-12-18 and again at Gate B):** among the free
   global rain maps (satellite, AI, reanalysis), Google DeepMind's PARDIG sees Korean hourly rain
   best at the intensities that matter, including the years it was not trained on; for a river
   rise, PARDIG and IMERG Early see it equally, PARDIG is published about an hour later, and
-  real-time gauges lead by 6-7 h; and three tips (neighbourhood max, KST
+  real-time gauges keep about 4 hours of warning while the maps give under an hour (owner,
+  Gate B); and three tips (neighbourhood max, KST
   hours, the right PARDIG for your period) get the most out of it. Inside Korea, KMA radar is the
   fine-grained live map; one line says so and says what PARDIG adds (global, gap-free, 15-min,
   history to 2016 and LR to 1999, one open bucket, CC BY).
@@ -93,9 +94,11 @@
     **Round 1 outcome: false as registered** (slow basins, PARDIG minus Early after delay -2.2 h,
     CI [-3.8, -1.2] in the frozen run); with frequency-matched triggers on 2024-2025 the two maps
     see a rise equally (before delay 0.0 h, CI [-1.5, 1.0]; after delay -1.0 h, CI [-2.4, 0.9],
-    PARDIG's later publishing). Gauges warn 5.75 h ahead after delay (6.0 h before), so the
-    "6-7 h" of the owner's wording measures as about 6 h on this sample. The owner replaced the
-    river clause of the promise (2026-12-18, below). E3 frozen 2026-12-18.
+    PARDIG's later publishing). On that slow class the gauges warn 5.75 h ahead after delay, but
+    the class is selected on the gauges' own lead (circular, review D3-1); on the unselected
+    small and medium rivers (matched, X = 10, 70 rises) the after-delay medians are gauges 3.8 h,
+    IMERG Early 0.7 h, PARDIG 0.5 h. The owner's clause now reads "about 4 hours ... under an
+    hour" (Gate B decisions, below). E3 frozen 2026-12-18.
   - H5: PARDIG NRT's newest frame is about as fresh as IMERG Early's (paired samples, median
     difference with range); ERA5 runs days to months behind and IMERG Final V07 half-hourly
     stops at 2025-09-30 on GES DISC today.
@@ -107,7 +110,7 @@
   | explainer | Four rain maps, one ruler | what each map is made of (PARDIG NRT from SatWeave + HRES, IMERG, ERA5), 600 gauges, one-line matching rule | 400 |
   | comparison 1 | Does it see the rain? | CSI by intensity, headline figure; ceiling sentence | 500 |
   | comparison 2 | How hard is it raining? | heavy-rain underestimation, Seoul 2022-08-08 map with gauges; the fix that helps | 500 |
-  | applied | Watching the river rise | PARDIG and IMERG Early see a rise equally, PARDIG an hour later, gauges 6-7 h ahead (review E2-12) | 350 |
+  | applied | Watching the river rise | PARDIG and IMERG Early see a rise equally, PARDIG an hour later; real-time gauges keep about 4 h of warning, the maps under an hour (review E2-12, Gate B) | 350 |
   | guide | When to use which | latency table, three tips, code to read one station in 0.5 s | 400 |
   | close | What's next, Further reading | WeatherNext 3 trained on PARDIG as the next step; links | 200 |
 
@@ -139,7 +142,8 @@
   tiny gauge cylinders standing in it, some full, some empty; (b) a river staff gauge whose water
   line is drawn as a rain-rate colour scale; (c) a satellite looking down at a grid while a
   single raindrop falls into a gauge below. Palette from radar rain colours on a dark slate
-  ground, different from the last two covers.
+  ground, different from the last two covers. Chosen (owner, Gate B): candidate D, the same
+  Seoul hour on PARDIG and IMERG Final side by side (docs/figures/cover_d.png), on paper.
 - **Out of scope:** KMA radar (HSR) and JAXA GSMaP as scored contenders (owner question at
   Gate A; radar gets one line); forecasts (WeatherNext 3's PARDIG-trained
   precipitation head is a one-line "next" pointer, not a run); training any correction model
@@ -220,3 +224,19 @@ Recorded verbatim:
 
 Done: WAMIS loop stopped at 14:51 KST (held-out gauge step at 105 of 255 stations); only the
 2022-06/07/09 stage months for the 40 stage stations were then pulled.
+
+## Owner decisions at Gate B (2026-12-18, about 15:45 KST, via the coordinator)
+
+The owner approved all four Gate B recommendations:
+
+1. River sentence: "real-time gauges keep about 4 hours of warning; the maps give under an hour"
+   (unselected small and medium rivers, after publishing delay: gauges 3.8 h, IMERG Early 0.7 h,
+   PARDIG 0.5 h). This replaces "real-time gauges lead by 6-7 h" in the promise above.
+2. Cover D (the same Seoul hour on PARDIG and IMERG Final) is the post cover; A-C stay in the
+   repo's docs only.
+3. Prepare for going public: trim on a branch (not merged), then rewrite the repo history so the
+   raw WAMIS/HRFCO responses, copied KMA spec files and home paths are gone from every commit;
+   verify with a full-history scan and the pipeline test. Visibility is not changed (the owner
+   flips it later).
+4. The coordinator pushes the blog branch and opens the PR once it is final.
+
