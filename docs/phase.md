@@ -12,8 +12,8 @@
 - [-] exp-review-2 (optional): round 2 ran and was reviewed | evidence: skipped: owner decisions closed E2-1/E2-10/E2-12; only the frozen E3 rerun and E7 (a tip line) ran, both mechanical; the draft review D3 covers them
 - [x] draft-review-1: Phase 3 draft written and reviewed, round 1 | evidence: docs/reviews/D3/
 - [x] draft-review-2 (optional): draft review, round 2 | evidence: docs/reviews/D4/
-- [ ] cover-loop: fresh readers on the rendered page, cover included | evidence: docs/reviews/F<n>/
-- [ ] repo-review: Phase 4 repo review, fix mode | evidence: docs/reviews/R<n>/
-- [ ] blog-pr: preview checked, blog PR open, not merged | evidence: <PR URL>, preview <URL or folder>
+- [x] cover-loop: fresh readers on the rendered page, cover included | evidence: docs/reviews/F6/, F7/, F8/
+- [x] repo-review: Phase 4 repo review, fix mode | evidence: docs/reviews/R5/
+- [ ] blog-pr: preview checked, blog PR open, not merged | evidence: PR not opened (owner: no push before Gate B); branch post/korea-rain-maps local in worktree ~/project/bzantium.github.io-korea-rain-maps; preview checked 2026-12-18 (jekyll build --future, desktop and 390 px, light and dark, no horizontal scroll)
 - [ ] gate-b: Gate B report sent | evidence: docs/journal.md Gate B <YYYY-MM-DD>
 - [ ] repo-public (optional, owner): the owner approved going public | evidence: docs/brief.md going public <YYYY-MM-DD>

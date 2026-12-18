@@ -186,3 +186,39 @@
 - **Compute:** + stage pull 0.2 h, LR pull 0.1 h, E3/E7/E0c 0.2 h: about 15.9 h of 30 h (the
   WAMIS loop stopped early, so the earlier 18 h estimate did not happen).
 - **Next:** draft review D3, then the cover loop (F readers), Phase 4.
+
+## 2026-12-18 evening: reviews D3, D4, R5, cover loop F6-F8
+
+- **D3** (draft round 1): the slow river class is circular (selected on the gauges' own lead), so
+  the post reads the unselected matched small+medium set at X = 10: maps 5 h before the river,
+  gauges 4 h, PARDIG and Early 0 h apart [-1, 1]; after delay 3.75 / 0.65 / 0.50 h. The owner's
+  "gauges lead by 6-7 h" therefore measures about 4 h on this set (Gate B item, D3-1). E2b ran
+  (3x3 maximum: POD at 10 mm/h 0.235 to 0.438, CSI 0.21 to 0.28). README written. E4 sampler
+  stopped and closed.
+- **D4** (draft round 2, facts + craft): no high gaps. Fixed: the heavy-cells sentence (3x3
+  closes a bit over half of the gap; the rest is PARDIG reading heavy rain light), 3x3 false
+  alarms, river hit rates and share warned after delay (gauges about 3 in 4, maps under half),
+  PARDIG totals about a quarter low (new summary row: totals to IMERG Final), results.md post
+  reading rewritten.
+- **R5** (repo, fix mode): raw WAMIS/HRFCO probe responses and KMA spec copies removed from the
+  tree (still in history: rewrite is the owner's call before going public); home paths stripped
+  from two logs (also in history); run_all.sh's memory wrapper optional; known_issues.md written;
+  summary.py skips failed E0b/E4 records, new test; provenance bullet (the reviewer reran every
+  experiment but E4b from a clean HEAD copy: bit-identical); post snippet saved as
+  scripts/post_snippet.py, timings 2.1, 5.4, 9.5, 5.9 s (post now "2 to 10 s over four runs").
+- **Cover loop:** F6 (reader 1) found cover A drew the shortfall, not the headline; new candidate
+  D (the same Seoul hour on PARDIG and IMERG Final, same scale and colours, gauges as caps) is now
+  the cover; A, B, C stay on the contact sheet. F7 (reader 2): plain words for NRT/LR and inputs,
+  "about a third" for 3.1x, an "In short" line before the river numbers, ending no longer claims
+  the landslide ranking is proven. F8 (reader 3, dark mode): river numbers in one frame, plain 3x3 reason, 639 in the opening.
+- **Compute:** + snippet runs and review reruns about 0.3 h: about 16.2 h of 30 h.
+- **Pre-publish checklist** (blog-post style.md): no FINAL markers; verification words 12; no
+  middots or em dashes; external links 200 (the repo link 404s until it goes public; the
+  landslide post link resolves once its post merges 2026-12-25); every figure light and dark with
+  finding-style alt text; code block run as written (scripts/post_snippet.py); preview checked in
+  light, dark and phone width; date 2026-12-28 09:00 +0900 (merge must not precede it with a
+  build that skips future posts: the owner merges on or after the date).
+- **Blog PR:** not opened (no push allowed); branch local. Gate B report sent 2026-12-18 (Korean,
+  to the coordinator); gate-b box stays open until the PR exists.
+- **Trim:** deferred until the owner's Gate B decisions (cover, the "6-7 h" clause, history
+  rewrite), since trim needs the final post text.
