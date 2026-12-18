@@ -223,17 +223,6 @@
 - **Trim:** deferred until the owner's Gate B decisions (cover, the "6-7 h" clause, history
   rewrite), since trim needs the final post text.
 
-## 2026-12-18 late: Gate B decisions, trim
-
-- **Owner at Gate B** (brief, "Owner decisions at Gate B"): river sentence "real-time gauges keep
-  about 4 hours of warning; the maps give under an hour" in the post, brief, plan, README;
-  ledger D3-1 and D4-8 closed; cover D is the post cover. Preview rebuilt and checked.
-- **Trim** (branch `trim`, not merged; table in docs/trim.md at its first commit): 7 unlinked
-  probe files deleted, 35 state and probe files archived under archive/research-post/, the QC
-  rule copied into results.md, README "What's here" map. Verify: pytest 6 passed;
-  check_secrets.sh rc 0; run_all.sh syntax and every puller's --help run; summary.py regenerates
-  the TSVs and results.md with no diff; every README and results.md link and path exists.
-
 ## 2026-12-18 late: history rewrite
 
 - `git filter-repo` (backup mirror kept outside the repo) removed `results/probe/access/wamis_*`,
