@@ -1,0 +1,10 @@
+split	threshold_mmh	era5_lag0_csi	era5_plus1h_csi	pardig_nrt_csi	source
+heldout_2024_2025	1.0	0.347	0.335	0.548	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	10.0	0.052	0.055	0.21	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	30.0	0.001	0.001	0.127	cpu-2026-12-18/e1_heldout_2024_2025.json
+train_2021_2023	1.0	0.368	0.354	0.552	cpu-2026-12-18/e1_train_2021_2023.json
+train_2021_2023	10.0	0.055	0.056	0.207	cpu-2026-12-18/e1_train_2021_2023.json
+train_2021_2023	30.0	0.001	0.001	0.08	cpu-2026-12-18/e1_train_2021_2023.json
+train_2022	1.0	0.391	0.377	0.565	cpu-2026-12-18/e1_train_2022.json
+train_2022	10.0	0.048	0.055	0.203	cpu-2026-12-18/e1_train_2022.json
+train_2022	30.0	0.003	0.003	0.071	cpu-2026-12-18/e1_train_2022.json

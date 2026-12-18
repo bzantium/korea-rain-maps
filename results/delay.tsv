@@ -1,0 +1,5 @@
+product	n_hours	min	p10	median	p90	max	window_utc	source
+pardig_nrt	1192	2.679	3.005	5.421	7.217	10.886	2026-10-29T07:00 to 2026-12-17T22:00	cpu-2026-12-18/e4b_delay.json
+imerg_early	1195	4.333	4.35	4.383	4.417	7.067	2026-10-29T07:00 to 2026-12-17T22:00	cpu-2026-12-18/e4b_delay.json
+pardig_minus_early_same_hour	1192	-2.786	-1.505	1.053	2.828	6.486	2026-10-29T07:00 to 2026-12-17T22:00	cpu-2026-12-18/e4b_delay.json
+pardig_nrt leading late run (left out)	150	32.88				185.5	2026-10-23T01:00 to 2026-10-29T06:00	cpu-2026-12-18/e4b_delay.json

@@ -1,0 +1,13 @@
+item	value	source
+gauge	기상청	cpu-2026-12-18/e0_alignment.json
+org	KMA AWS	cpu-2026-12-18/e0_alignment.json
+hour_kst	2022-08-08 21:00:00	cpu-2026-12-18/e0_alignment.json
+gauge_mm	136.5	cpu-2026-12-18/e0_alignment.json
+pardig_nrt_mm	24.13	cpu-2026-12-18/e0_alignment.json
+pardig_nrt_3x3max_mm	39.74	cpu-2026-12-18/e0_alignment.json
+imerg_early_mm	5.735	cpu-2026-12-18/e0_alignment.json
+imerg_early_3x3max_mm	14.86	cpu-2026-12-18/e0_alignment.json
+imerg_final_mm	7.86	cpu-2026-12-18/e0_alignment.json
+imerg_final_3x3max_mm	14.665	cpu-2026-12-18/e0_alignment.json
+era5_mm	6.007	cpu-2026-12-18/e0_alignment.json
+era5_3x3max_mm	6.007	cpu-2026-12-18/e0_alignment.json

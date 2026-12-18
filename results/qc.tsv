@@ -1,0 +1,4 @@
+split	gauge_source	n_gauges_scored	n_coarse	stations_before_avail	ok	missing	incomplete	inconsistent	over_bound	isolated_spikes	stations_moved	source
+heldout_2024_2025	kma	639	540	704	3932754	302578	45402	1	1	23	7	cpu-2026-12-18/e1_heldout_2024_2025.json
+train_2021_2023	kma	651	552	693	5817093	533444	70564	3	0	26	7	cpu-2026-12-18/e1_train_2021_2023.json
+train_2022	kma	651	558	679	1928980	179078	32309	1	0	6	7	cpu-2026-12-18/e1_train_2022.json

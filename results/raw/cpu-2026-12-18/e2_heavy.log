@@ -1,0 +1,15 @@
+bench/e2_heavy.py:55: RuntimeWarning: Mean of empty slice
+  cm = np.nanmean(g[:, [b for b in mem if b != a]], axis=1)
+heldout_2024_2025 10 27624 {'pardig_nrt': 2.66, 'imerg_early': 4.92, 'imerg_final': 3.14, 'era5': 7.34} floor {'median_ratio': 1.1903300285339355, 'n': 4138, 'iqr': [0.9600661993026733, 1.6853933334350586], 'leave_one_out': True} {'median_ratio': 1.2000000476837158, 'n': 16651, 'iqr': [0.9166666865348816, 1.884615421295166]}
+heldout_2024_2025 30 2759 {'pardig_nrt': 3.11, 'imerg_early': 7.12, 'imerg_final': 4.67, 'era5': 18.98} floor {'median_ratio': 1.3064621686935425, 'n': 334, 'iqr': [1.0834126472473145, 2.02295184135437], 'leave_one_out': True} {'median_ratio': 1.3461538553237915, 'n': 1305, 'iqr': [1.0190476179122925, 2.127659559249878]}
+bench/e2_heavy.py:55: RuntimeWarning: Mean of empty slice
+  cm = np.nanmean(g[:, [b for b in mem if b != a]], axis=1)
+saved ../results/raw/cpu-2026-12-18/e2_heldout_2024_2025.json
+train_2022 10 14566 {'pardig_nrt': 2.58, 'imerg_early': 4.23, 'imerg_final': 3.6, 'era5': 6.11} floor {'median_ratio': 1.1475410461425781, 'n': 3251, 'iqr': [0.9411764740943909, 1.5159090757369995], 'leave_one_out': True} {'median_ratio': 1.1388888359069824, 'n': 11917, 'iqr': [0.9130434989929199, 1.600000023841858]}
+train_2022 30 1258 {'pardig_nrt': 3.29, 'imerg_early': 7.14, 'imerg_final': 6.14, 'era5': 15.58} floor {'median_ratio': 1.2941176891326904, 'n': 349, 'iqr': [1.04347825050354, 1.7530864477157593], 'leave_one_out': True} {'median_ratio': 1.2619168758392334, 'n': 1264, 'iqr': [0.9852941036224365, 1.7658370733261108]}
+bench/e2_heavy.py:55: RuntimeWarning: Mean of empty slice
+  cm = np.nanmean(g[:, [b for b in mem if b != a]], axis=1)
+saved ../results/raw/cpu-2026-12-18/e2_train_2022.json
+train_2021_2023 10 44483 {'pardig_nrt': 2.58, 'era5': 6.74} floor {'median_ratio': 1.175675630569458, 'n': 8095, 'iqr': [0.9523809552192688, 1.615384578704834], 'leave_one_out': True} {'median_ratio': 1.1764706373214722, 'n': 30323, 'iqr': [0.9193548560142517, 1.7777777910232544]}
+train_2021_2023 30 3554 {'pardig_nrt': 3.2, 'era5': 19.35} floor {'median_ratio': 1.3515981435775757, 'n': 737, 'iqr': [1.0839160680770874, 2.0186915397644043], 'leave_one_out': True} {'median_ratio': 1.3448275327682495, 'n': 2667, 'iqr': [1.0211694240570068, 2.112159252166748]}
+saved ../results/raw/cpu-2026-12-18/e2_train_2021_2023.json

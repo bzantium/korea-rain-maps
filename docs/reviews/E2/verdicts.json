@@ -1,0 +1,12 @@
+{"verified": [
+ {"idx": 0, "real": true, "severity": "high", "where": "body", "reason": "4 E4 samples from one night; delay fixed in the CI; matched leads equal before delay (-0.5 = delay gap); matched X in-sample; criterion (b) rests on +0.2 h."},
+ {"idx": 1, "real": true, "severity": "medium", "where": "body", "reason": "Brief's 3x mixes the press 141.5 (not the clock hour) with the box-max cell; matched cell is 136.5/24.1 = 5.7x, 3x3 max 3.4x. H2's band applies to the median (3.1), which holds."},
+ {"idx": 2, "real": true, "severity": "medium", "where": "repo", "reason": "Cell mean includes the scored gauge; one constant divides all maps, so the ranking equals the raw-ratio ranking (which PARDIG still wins); only the excess size is off."},
+ {"idx": 3, "real": true, "severity": "medium", "where": "repo", "reason": "Two near-equal peaks; PARDIG's 2022 '13 h miss' is a 0.003 argmax tie-break; H3 is repo-level."},
+ {"idx": 5, "real": true, "severity": "medium", "where": "repo", "reason": "Gaugeless stations count as gauge misses; small-class gauge hit rate 0.868 on 53 events, not 0.767."},
+ {"idx": 6, "real": true, "severity": "medium", "where": "repo", "reason": "H4's paired CI, matched block, ETS CIs, n_product_hours not in results.md (slow-class rows already were)."},
+ {"idx": 9, "real": true, "severity": "high", "where": "repo", "reason": "No experiment reads WAMIS gauges; stopping the step is ruled out by the owner's instruction, so the queue is trimmed for retries and GAUGES=wamis parked."},
+ {"idx": 10, "real": false, "severity": "low", "where": "repo", "reason": "Nothing runs; the owner asked for the proposal at Gate A and it already offers 'own post' as the owner's call."},
+ {"idx": 11, "real": true, "severity": "low", "where": "repo", "reason": "plan.md already says so; the journal still leaves it open; one closing line."},
+ {"idx": 12, "real": true, "severity": "medium", "where": "body", "reason": "H4 false as registered; 600 words for it; the promise's river clause must be reworded with it."}
+], "unverified_low": [4, 7, 8, 13]}

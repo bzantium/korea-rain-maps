@@ -11,3 +11,16 @@
 | P1-7 | plan | scope | low | body | six thresholds in the headline figure | unverified | draw 1/10/30 | done (plan E1) |
 | P1-8 | plan | scope | low | repo | E5 MJJASO needs unbudgeted gauges | unverified | JJAS only | done (plan E5) |
 | P1-9 | plan | experiment | low | repo | H5 only PARDIG vs IMERG Early can swap | unverified | paired age difference | done (plan E4, brief H5) |
+| E2-1 | experiments | experiment | high | body | E3's after-delay leads, H4's verdict and merge criterion (b) rest on 4 one-night latency samples, a fixed delay in the CI and in-sample matched triggers; PARDIG and IMERG Early leads are equal before delay | yes | E4b per-hour delays from server timestamps; delay resampled in E3's bootstrap; before-delay paired difference; matched triggers fit on 2022, scored on 2024-2025; promise wording to the owner | done (code); owner question open |
+| E2-2 | experiments | text | medium | body | Seoul case "about 3x" mixes the press 141.5 and the box-max cell; same cell same hour is 136.5 / 24.1 (5.7x), 3x3 max 39.7 | yes | brief P2 corrected; post quotes the matched numbers | open (draft) |
+| E2-3 | experiments | code | medium | repo | E2 cell-mean floor includes the scored gauge and another population; excess ranking equals raw ranking | yes | leave-one-out floor, IQR, ratios on the floor's gauges; rank on raw ratios | done |
+| E2-4 | experiments | experiment | medium | repo | H3 diurnal argmax flips on flat two-peaked profiles | yes | first-harmonic phase with day-bootstrap CI, profile correlation | done |
+| E2-5 | experiments | text | low | repo | E6 FSS at 10 mm/h is a tie with IMERG Final, no CI | unverified | read as a tie in results.md; regional claim only at 30 mm/h | done |
+| E2-6 | experiments | code | medium | repo | E3 counts gaugeless stations as gauge misses | yes | gauge contender scored only where its basin has gauges, own n | done |
+| E2-7 | experiments | code | medium | repo | numbers quoted in the journal (E3 paired CI, matched block, ETS CIs, Q-Q, n_product_hours) not in results.md | yes | AUTO tables added | done |
+| E2-8 | experiments | code | low | repo | table counts mis-describe the 0.1 mm/h row, ordered pairs, E0b "exactly" | unverified | per-threshold counts, unordered pairs, reworded | done |
+| E2-9 | experiments | text | low | repo | journal says 40 E3 stations; 32 scored | unverified | dropped stations recorded with reasons; journal corrected | done |
+| E2-10 | experiments | scope | high | repo | WAMIS queue spends hours on gauge months no experiment reads | yes | owner said leave the loop running: queue trimmed for retries (2022 stage months last, 2022 gauges dropped), GAUGES=wamis parked; held-out gauge step left to finish | done (partly, by owner instruction) |
+| E2-11 | experiments | scope | low | repo | optional IMERG 2021/2023 pull still open in the journal | yes | closed in plan.md | done |
+| E2-12 | experiments | scope | medium | body | river section 600 words for a hypothesis false as registered | yes | freeze E3 after 2022 stage months; 300-400 words; with the owner's answer on E2-1 | open (owner) |
+| E2-13 | experiments | scope | low | repo | E2t quantile mapping feeds no tip | unverified | closed; the 3x3 max in E2 is the tip's number | done |

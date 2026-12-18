@@ -7,12 +7,14 @@ from `results/*.tsv`. The text around them is written by hand. Provenance of eve
 
 ## Setup
 
-- **Ground truth (round 1, keyless):** Han-basin rain gauges served by WAMIS (KMA, Ministry of
-  Climate, Energy and Environment, K-water; KHNP left out), hourly totals for the hour ending at
-  the stated KST hour. Gauges that only ever report whole millimetres are flagged and left out of
-  the 0.1 mm/h threshold. A gauge enters a split if it has a value for at least 90% of its hours.
-  The KMA ASOS and AWS network (about 600 stations nationwide) replaces this once the KMA API Hub
-  key arrives.
+- **Ground truth:** KMA ASOS + AWS hourly rain from API Hub `awsh.php var=RN` (RN_HR1, the
+  total for the hour ending at the stated KST hour), every station inside the area all four maps
+  cover (33.0-38.75 N, 125.5-129.8 E), QC rule in `docs/plan.md` ("QC rule") and
+  `analysis/kma_gauges.py`. Tipping-bucket stations (0.5 mm steps) are left out of the 0.1 mm/h
+  threshold. A station enters a split if it has a value for at least 90% of its hours. The ASOS
+  rows match ASOS `kma_sfctm3` exactly (E0b). Source: 기상청 (KOGL type 1); raw files are not
+  committed. The keyless WAMIS Han-basin gauges (KMA, Ministry, K-water) were the planned
+  fallback while the key was pending; no result here uses them (parked, `docs/notes.md`).
 - **Maps:** PARDIG NRT (Google DeepMind, `gs://pardig_1`, 15-min, 0.1 deg), IMERG V07 Early and
   Final half-hourly (NASA GES DISC), ERA5 hourly `tp` (Google's ARCO copy, 0.25 deg). Each is read
   in the grid cell that contains the gauge and summed to the same KST hour (`analysis/data.py`).
@@ -27,59 +29,547 @@ Pooled correlation of gauge hour t with map hour t+lag over the 2022-08-08 Seoul
 lag should be 0 for every map.
 
 <!-- AUTO:alignment -->
+| product | best_lag_h | corr_lag0 | corr_best | source |
+|---|---:|---:|---:|---|
+| pardig_nrt | 0 | 0.712 | 0.712 | cpu-2026-12-18/e0_alignment.json |
+| imerg_early | 0 | 0.458 | 0.458 | cpu-2026-12-18/e0_alignment.json |
+| imerg_final | 0 | 0.539 | 0.539 | cpu-2026-12-18/e0_alignment.json |
+| era5 | 2 | 0.345 | 0.394 | cpu-2026-12-18/e0_alignment.json |
 <!-- /AUTO:alignment -->
 
 The heaviest gauge hour of the storm and what each map put in that gauge's cell:
 
 <!-- AUTO:case_seoul -->
+| item | value | source |
+|---|---|---|
+| gauge | 기상청 | cpu-2026-12-18/e0_alignment.json |
+| org | KMA AWS | cpu-2026-12-18/e0_alignment.json |
+| hour_kst | 2022-08-08 21:00:00 | cpu-2026-12-18/e0_alignment.json |
+| gauge_mm | 136.5 | cpu-2026-12-18/e0_alignment.json |
+| pardig_nrt_mm | 24.13 | cpu-2026-12-18/e0_alignment.json |
+| pardig_nrt_3x3max_mm | 39.74 | cpu-2026-12-18/e0_alignment.json |
+| imerg_early_mm | 5.735 | cpu-2026-12-18/e0_alignment.json |
+| imerg_early_3x3max_mm | 14.86 | cpu-2026-12-18/e0_alignment.json |
+| imerg_final_mm | 7.86 | cpu-2026-12-18/e0_alignment.json |
+| imerg_final_3x3max_mm | 14.665 | cpu-2026-12-18/e0_alignment.json |
+| era5_mm | 6.007 | cpu-2026-12-18/e0_alignment.json |
+| era5_3x3max_mm | 6.007 | cpu-2026-12-18/e0_alignment.json |
 <!-- /AUTO:case_seoul -->
+
+### E0b. KMA's two hourly feeds agree (ASOS rows of `awsh` against `kma_sfctm3`)
+
+Share of ASOS station-hours where the two feeds differ by at most 0.05 mm; the few that differ
+(max difference in the table) are left as they are, since `awsh` is the source used.
+
+<!-- AUTO:asos_check -->
+| n_pairs | n_stations | share_equal_0p05 | corr | max_abs_diff | sum_ratio | source |
+|---:|---:|---:|---:|---:|---:|---|
+| 1,283,864 | 94 | 0.99985 | 1.0 | 5.6 | 1.0 | cpu-2026-12-18/e0b_asos_check.json |
+<!-- /AUTO:asos_check -->
+
+### Gauge QC counts (station-hours, rule in docs/plan.md)
+
+<!-- AUTO:qc -->
+| split | gauge_source | n_gauges_scored | n_coarse | stations_before_avail | ok | missing | incomplete | inconsistent | over_bound | isolated_spikes | stations_moved | source |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| heldout_2024_2025 | kma | 639 | 540 | 704 | 3,932,754 | 302,578 | 45,402 | 1 | 1 | 23 | 7 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| train_2021_2023 | kma | 651 | 552 | 693 | 5,817,093 | 533,444 | 70,564 | 3 | 0 | 26 | 7 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2022 | kma | 651 | 558 | 679 | 1,928,980 | 179,078 | 32,309 | 1 | 0 | 6 | 7 | cpu-2026-12-18/e1_train_2022.json |
+<!-- /AUTO:qc -->
 
 ## E1. Does each map see the rain? (CSI by intensity)
 
 <!-- AUTO:detection -->
+| split | threshold_mmh | product | csi | pod | far | bias | ets | pardig_minus_csi | ci_lo | ci_hi | pardig_minus_ets_ci | n_stations | n_station_hours | source |
+|---|---:|---|---:|---:|---:|---:|---:|---|---|---|---|---:|---:|---|
+| heldout_2024_2025 | 0.1 | pardig_nrt | 0.573 | 0.758 | 0.299 | 1.082 | 0.538 |  |  |  |  | 99 | 568,916 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 0.1 | imerg_early | 0.357 | 0.674 | 0.568 | 1.56 | 0.305 | 0.215 | 0.2 | 0.233 | 0.218 to 0.251 | 99 | 568,916 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 0.1 | imerg_final | 0.402 | 0.714 | 0.521 | 1.493 | 0.352 | 0.171 | 0.157 | 0.187 | 0.172 to 0.203 | 99 | 568,916 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 0.1 | era5 | 0.35 | 0.827 | 0.622 | 2.19 | 0.29 | 0.222 | 0.202 | 0.244 | 0.228 to 0.269 | 99 | 568,916 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 1.0 | pardig_nrt | 0.548 | 0.697 | 0.28 | 0.968 | 0.529 |  |  |  |  | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 1.0 | imerg_early | 0.326 | 0.568 | 0.567 | 1.313 | 0.298 | 0.223 | 0.207 | 0.238 | 0.215 to 0.247 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 1.0 | imerg_final | 0.384 | 0.644 | 0.513 | 1.321 | 0.357 | 0.164 | 0.15 | 0.181 | 0.157 to 0.188 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 1.0 | era5 | 0.347 | 0.584 | 0.539 | 1.267 | 0.32 | 0.201 | 0.176 | 0.225 | 0.184 to 0.235 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 4.0 | pardig_nrt | 0.42 | 0.501 | 0.277 | 0.693 | 0.413 |  |  |  |  | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 4.0 | imerg_early | 0.228 | 0.365 | 0.623 | 0.969 | 0.217 | 0.192 | 0.173 | 0.213 | 0.176 to 0.216 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 4.0 | imerg_final | 0.307 | 0.494 | 0.553 | 1.105 | 0.296 | 0.113 | 0.093 | 0.135 | 0.097 to 0.138 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 4.0 | era5 | 0.2 | 0.282 | 0.591 | 0.69 | 0.192 | 0.22 | 0.188 | 0.254 | 0.19 to 0.255 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | pardig_nrt | 0.21 | 0.235 | 0.336 | 0.354 | 0.208 |  |  |  |  | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | imerg_early | 0.101 | 0.141 | 0.739 | 0.54 | 0.098 | 0.109 | 0.082 | 0.137 | 0.083 to 0.138 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | imerg_final | 0.16 | 0.23 | 0.656 | 0.669 | 0.157 | 0.05 | 0.019 | 0.084 | 0.02 to 0.085 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | era5 | 0.052 | 0.06 | 0.734 | 0.226 | 0.05 | 0.158 | 0.119 | 0.194 | 0.119 to 0.194 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 20.0 | pardig_nrt | 0.15 | 0.168 | 0.41 | 0.284 | 0.15 |  |  |  |  | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 20.0 | imerg_early | 0.031 | 0.037 | 0.849 | 0.246 | 0.03 | 0.119 | 0.081 | 0.156 | 0.081 to 0.156 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 20.0 | imerg_final | 0.059 | 0.072 | 0.752 | 0.29 | 0.059 | 0.091 | 0.056 | 0.126 | 0.056 to 0.126 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 20.0 | era5 | 0.01 | 0.011 | 0.836 | 0.068 | 0.01 | 0.14 | 0.101 | 0.176 | 0.101 to 0.176 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | pardig_nrt | 0.127 | 0.144 | 0.485 | 0.279 | 0.127 |  |  |  |  | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | imerg_early | 0.008 | 0.009 | 0.919 | 0.108 | 0.008 | 0.119 | 0.079 | 0.15 | 0.079 to 0.15 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | imerg_final | 0.018 | 0.02 | 0.776 | 0.087 | 0.018 | 0.108 | 0.07 | 0.141 | 0.07 to 0.141 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | era5 | 0.001 | 0.001 | 0.974 | 0.028 | 0.001 | 0.126 | 0.086 | 0.158 | 0.086 to 0.158 | 639 | 3,676,242 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| train_2021_2023 | 0.1 | pardig_nrt | 0.582 | 0.761 | 0.288 | 1.069 | 0.539 |  |  |  |  | 99 | 849,516 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 0.1 | era5 | 0.378 | 0.829 | 0.59 | 2.02 | 0.305 | 0.204 | 0.187 | 0.221 | 0.218 to 0.25 | 99 | 849,516 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 1.0 | pardig_nrt | 0.552 | 0.704 | 0.281 | 0.979 | 0.529 |  |  |  |  | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 1.0 | era5 | 0.368 | 0.592 | 0.507 | 1.2 | 0.337 | 0.184 | 0.164 | 0.204 | 0.172 to 0.212 | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 4.0 | pardig_nrt | 0.418 | 0.499 | 0.278 | 0.691 | 0.41 |  |  |  |  | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 4.0 | era5 | 0.207 | 0.283 | 0.566 | 0.652 | 0.197 | 0.212 | 0.181 | 0.242 | 0.182 to 0.243 | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 10.0 | pardig_nrt | 0.207 | 0.231 | 0.334 | 0.346 | 0.205 |  |  |  |  | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 10.0 | era5 | 0.055 | 0.065 | 0.734 | 0.245 | 0.054 | 0.151 | 0.113 | 0.189 | 0.112 to 0.189 | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 20.0 | pardig_nrt | 0.111 | 0.123 | 0.474 | 0.234 | 0.11 |  |  |  |  | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 20.0 | era5 | 0.008 | 0.009 | 0.829 | 0.051 | 0.008 | 0.102 | 0.075 | 0.127 | 0.075 to 0.127 | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 30.0 | pardig_nrt | 0.08 | 0.09 | 0.585 | 0.218 | 0.08 |  |  |  |  | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 30.0 | era5 | 0.001 | 0.001 | 0.333 | 0.002 | 0.001 | 0.079 | 0.06 | 0.097 | 0.06 to 0.096 | 651 | 5,604,364 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2022 | 0.1 | pardig_nrt | 0.563 | 0.742 | 0.3 | 1.06 | 0.522 |  |  |  |  | 93 | 266,020 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 0.1 | imerg_early | 0.358 | 0.662 | 0.561 | 1.509 | 0.298 | 0.204 | 0.185 | 0.226 | 0.204 to 0.246 | 93 | 266,020 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 0.1 | imerg_final | 0.396 | 0.68 | 0.513 | 1.396 | 0.339 | 0.167 | 0.149 | 0.187 | 0.165 to 0.204 | 93 | 266,020 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 0.1 | era5 | 0.368 | 0.821 | 0.6 | 2.054 | 0.3 | 0.195 | 0.17 | 0.219 | 0.196 to 0.246 | 93 | 266,020 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 1.0 | pardig_nrt | 0.565 | 0.7 | 0.255 | 0.94 | 0.544 |  |  |  |  | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 1.0 | imerg_early | 0.358 | 0.596 | 0.528 | 1.263 | 0.326 | 0.208 | 0.187 | 0.232 | 0.198 to 0.241 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 1.0 | imerg_final | 0.408 | 0.623 | 0.458 | 1.148 | 0.38 | 0.157 | 0.14 | 0.176 | 0.148 to 0.183 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 1.0 | era5 | 0.391 | 0.609 | 0.479 | 1.17 | 0.361 | 0.174 | 0.146 | 0.203 | 0.155 to 0.21 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 4.0 | pardig_nrt | 0.431 | 0.505 | 0.253 | 0.676 | 0.423 |  |  |  |  | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 4.0 | imerg_early | 0.267 | 0.413 | 0.57 | 0.958 | 0.256 | 0.165 | 0.138 | 0.198 | 0.142 to 0.2 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 4.0 | imerg_final | 0.31 | 0.428 | 0.472 | 0.811 | 0.3 | 0.122 | 0.098 | 0.145 | 0.1 to 0.146 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 4.0 | era5 | 0.223 | 0.301 | 0.539 | 0.654 | 0.214 | 0.209 | 0.159 | 0.259 | 0.161 to 0.26 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 10.0 | pardig_nrt | 0.203 | 0.222 | 0.305 | 0.32 | 0.201 |  |  |  |  | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 10.0 | imerg_early | 0.091 | 0.121 | 0.731 | 0.449 | 0.088 | 0.112 | 0.063 | 0.164 | 0.064 to 0.164 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 10.0 | imerg_final | 0.116 | 0.14 | 0.586 | 0.337 | 0.115 | 0.086 | 0.054 | 0.126 | 0.054 to 0.126 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 10.0 | era5 | 0.048 | 0.056 | 0.743 | 0.219 | 0.047 | 0.154 | 0.085 | 0.228 | 0.086 to 0.227 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 20.0 | pardig_nrt | 0.11 | 0.12 | 0.437 | 0.213 | 0.11 |  |  |  |  | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 20.0 | imerg_early | 0.015 | 0.017 | 0.862 | 0.12 | 0.015 | 0.095 | 0.052 | 0.138 | 0.052 to 0.137 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 20.0 | imerg_final | 0.027 | 0.028 | 0.669 | 0.085 | 0.027 | 0.083 | 0.039 | 0.129 | 0.039 to 0.129 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 20.0 | era5 | 0.01 | 0.01 | 0.712 | 0.034 | 0.01 | 0.1 | 0.046 | 0.152 | 0.046 to 0.152 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 30.0 | pardig_nrt | 0.071 | 0.079 | 0.564 | 0.18 | 0.071 |  |  |  |  | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 30.0 | imerg_early | 0.005 | 0.006 | 0.86 | 0.04 | 0.005 | 0.066 | 0.03 | 0.099 | 0.03 to 0.099 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 30.0 | imerg_final | 0.008 | 0.008 | 0.744 | 0.031 | 0.008 | 0.064 | 0.031 | 0.092 | 0.031 to 0.092 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 30.0 | era5 | 0.003 | 0.003 | 0.333 | 0.005 | 0.003 | 0.068 | 0.031 | 0.102 | 0.031 to 0.102 | 651 | 1,869,433 | cpu-2026-12-18/e1_train_2022.json |
 <!-- /AUTO:detection -->
+
+ERA5's E0 lag curve is flat with its top at +1-2 h; the same scores with ERA5 read one hour
+later, so the ranking cannot hinge on that:
+
+<!-- AUTO:era5_shift -->
+| split | threshold_mmh | era5_lag0_csi | era5_plus1h_csi | pardig_nrt_csi | source |
+|---|---:|---:|---:|---:|---|
+| heldout_2024_2025 | 1.0 | 0.347 | 0.335 | 0.548 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | 0.052 | 0.055 | 0.21 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | 0.001 | 0.001 | 0.127 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| train_2021_2023 | 1.0 | 0.368 | 0.354 | 0.552 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 10.0 | 0.055 | 0.056 | 0.207 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 30.0 | 0.001 | 0.001 | 0.08 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2022 | 1.0 | 0.391 | 0.377 | 0.565 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 10.0 | 0.048 | 0.055 | 0.203 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 30.0 | 0.003 | 0.003 | 0.071 | cpu-2026-12-18/e1_train_2022.json |
+<!-- /AUTO:era5_shift -->
 
 ### E1c. The ceiling: one gauge predicting another in the same 0.1 deg cell
 
 <!-- AUTO:ceiling -->
+| split | threshold_mmh | csi_gauge_pair | n_pairs_used | source |
+|---|---:|---:|---:|---|
+| heldout_2024_2025 | 0.1 | 0.762 | 2 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 1.0 | 0.659 | 168 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 4.0 | 0.59 | 168 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | 0.485 | 168 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 20.0 | 0.347 | 168 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | 0.296 | 168 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| train_2021_2023 | 0.1 | 0.702 | 2 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 1.0 | 0.693 | 174 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 4.0 | 0.619 | 174 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 10.0 | 0.498 | 174 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 20.0 | 0.382 | 174 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | 30.0 | 0.301 | 174 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2022 | 0.1 | 0.723 | 2 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 1.0 | 0.716 | 176 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 4.0 | 0.671 | 176 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 10.0 | 0.544 | 176 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 20.0 | 0.457 | 176 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | 30.0 | 0.348 | 176 | cpu-2026-12-18/e1_train_2022.json |
 <!-- /AUTO:ceiling -->
 
-### E5. Diurnal cycle (peak hour, KST hour-end)
+### E5. Diurnal cycle and monthly bias
+
+The argmax of a flat, two-peaked mean profile flips between splits, so the phase is the peak hour
+of the first 24-h harmonic, with a day-bootstrap CI of its difference from the gauges, plus the
+correlation of each 24-h profile with the gauges'. `argmax_hour_kst` is kept for reference only.
 
 <!-- AUTO:diurnal -->
+| split | source_name | harmonic1_peak_hour_kst | phase_minus_gauges_h | phase_ci | profile_corr | argmax_hour_kst | mean_mmh | source |
+|---|---|---:|---:|---|---:|---:|---:|---|
+| heldout_2024_2025 | gauges | 7.762 | 0.0 | 0.0 to 0.0 | 1.0 | 6 | 0.294 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | pardig_nrt | 10.544 | 2.782 | -4.696 to 7.935 | 0.802 | 6 | 0.216 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | imerg_early | 11.794 | 4.031 | -9.52 to 9.715 | 0.475 | 13 | 0.298 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | imerg_final | 11.375 | 3.613 | -8.03 to 7.731 | 0.594 | 11 | 0.318 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | era5 | 9.195 | 1.432 | -4.291 to 6.334 | 0.846 | 15 | 0.262 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| train_2021_2023 | gauges | 13.003 | 0.0 | 0.0 to 0.0 | 1.0 | 18 | 0.326 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | pardig_nrt | 13.512 | 0.509 | -10.437 to 7.861 | 0.793 | 16 | 0.246 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | era5 | 10.911 | -2.092 | -10.993 to 9.502 | 0.505 | 15 | 0.288 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2022 | gauges | 0.87 | 0.0 | 0.0 to 0.0 | 1.0 | 5 | 0.319 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | pardig_nrt | 17.502 | -7.367 | -8.476 to 9.881 | 0.688 | 18 | 0.23 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | imerg_early | 14.351 | -10.518 | -9.981 to 10.319 | 0.374 | 6 | 0.315 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | imerg_final | 10.331 | 9.461 | -10.631 to 11.153 | 0.582 | 5 | 0.276 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | era5 | 7.866 | 6.996 | -11.333 to 10.63 | 0.018 | 15 | 0.275 | cpu-2026-12-18/e1_train_2022.json |
 <!-- /AUTO:diurnal -->
+
+Monthly bias (map mean / gauge mean on the common sample):
+
+<!-- AUTO:monthly_bias -->
+| split | product | jun | jul | aug | sep | source |
+|---|---|---:|---:|---:|---:|---|
+| heldout_2024_2025 | pardig_nrt | 0.66 | 0.744 | 0.82 | 0.724 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | imerg_early | 1.013 | 0.952 | 1.438 | 0.827 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | imerg_final | 1.111 | 1.059 | 1.096 | 1.082 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| heldout_2024_2025 | era5 | 1.002 | 0.82 | 0.941 | 0.88 | cpu-2026-12-18/e1_heldout_2024_2025.json |
+| train_2021_2023 | pardig_nrt | 0.784 | 0.722 | 0.757 | 0.775 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2021_2023 | era5 | 0.907 | 0.818 | 0.882 | 0.986 | cpu-2026-12-18/e1_train_2021_2023.json |
+| train_2022 | pardig_nrt | 0.698 | 0.725 | 0.727 | 0.731 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | imerg_early | 0.768 | 0.845 | 1.054 | 1.294 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | imerg_final | 0.855 | 0.924 | 0.833 | 0.877 | cpu-2026-12-18/e1_train_2022.json |
+| train_2022 | era5 | 0.746 | 1.008 | 0.793 | 0.972 | cpu-2026-12-18/e1_train_2022.json |
+<!-- /AUTO:monthly_bias -->
 
 ## E2. How hard is it raining? (heavy-rain ratios against the point-versus-cell floor)
 
 `median_ratio` is the median of gauge / map over hours when the gauge reads at least the
-threshold. `floor_cell_mean` is the same ratio for a gauge against the mean of all gauges in its
-0.1 deg cell (cells with 3+ gauges): what a perfect 10 km map would still show. `excess_over_floor`
-= `median_ratio` / floor.
+threshold. `floor_cell_mean_loo` is the same ratio for a gauge against the mean of the other
+gauges in its 0.1 deg cell (cells with 3+ gauges, leave-one-out): what a perfect 10 km map would
+still show. `excess_over_floor` = `median_ratio` / floor. The floor is one number per row, so the
+ranking of maps is the ranking of their raw ratios; the excess is context. `median_ratio_dense_cells`
+is each map's ratio on the floor's own gauges (`n_dense` gauge-hours), so floor and ratio share
+one population. `n_product_hours` is the sample behind `ratio_on_product_hours`.
 
 <!-- AUTO:heavy -->
+| split | threshold_mmh | product | median_ratio | excess_over_floor | median_ratio_3x3max | median_ratio_dense_cells | excess_dense_cells | ratio_on_product_hours | n_product_hours | n_gauge_hours | n_dense | floor_cell_mean_loo | floor_iqr | floor_gauge_pair | source |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---|
+| heldout_2024_2025 | 10.0 | pardig_nrt | 2.658 | 2.233 | 1.786 | 2.855 | 2.399 | 0.945 | 9,776 | 27,624 | 4,142 | 1.19 | 0.96 to 1.685 | 1.2 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | imerg_early | 4.916 | 4.13 | 2.575 | 5.216 | 4.382 | 0.317 | 14,930 | 27,624 | 4,142 | 1.19 | 0.96 to 1.685 | 1.2 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | imerg_final | 3.138 | 2.636 | 1.756 | 3.424 | 2.876 | 0.46 | 18,480 | 27,624 | 4,142 | 1.19 | 0.96 to 1.685 | 1.2 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 10.0 | era5 | 7.343 | 6.169 | 4.13 | 8.379 | 7.039 | 0.328 | 6,254 | 27,624 | 4,142 | 1.19 | 0.96 to 1.685 | 1.2 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | pardig_nrt | 3.115 | 2.384 | 2.045 | 3.549 | 2.716 | 0.722 | 771 | 2,759 | 335 | 1.306 | 1.083 to 2.023 | 1.346 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | imerg_early | 7.116 | 5.447 | 3.769 | 8.947 | 6.848 | 0.181 | 297 | 2,759 | 335 | 1.306 | 1.083 to 2.023 | 1.346 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | imerg_final | 4.665 | 3.571 | 2.602 | 5.287 | 4.047 | 0.353 | 241 | 2,759 | 335 | 1.306 | 1.083 to 2.023 | 1.346 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 30.0 | era5 | 18.976 | 14.525 | 10.699 | 21.551 | 16.496 | 0.119 | 78 | 2,759 | 335 | 1.306 | 1.083 to 2.023 | 1.346 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| train_2021_2023 | 10.0 | pardig_nrt | 2.584 | 2.198 | 1.775 | 2.951 | 2.51 | 0.953 | 15,391 | 44,483 | 8,102 | 1.176 | 0.952 to 1.615 | 1.176 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2021_2023 | 10.0 | era5 | 6.735 | 5.729 | 3.939 | 7.573 | 6.442 | 0.378 | 10,912 | 44,483 | 8,102 | 1.176 | 0.952 to 1.615 | 1.176 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2021_2023 | 30.0 | pardig_nrt | 3.197 | 2.365 | 2.15 | 4.202 | 3.109 | 0.66 | 774 | 3,554 | 738 | 1.352 | 1.084 to 2.019 | 1.345 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2021_2023 | 30.0 | era5 | 19.355 | 14.32 | 10.338 | 20.243 | 14.977 | 1.104 | 6 | 3,554 | 738 | 1.352 | 1.084 to 2.019 | 1.345 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2022 | 10.0 | pardig_nrt | 2.575 | 2.244 | 1.799 | 2.721 | 2.371 | 1.016 | 4,664 | 14,566 | 3,255 | 1.148 | 0.941 to 1.516 | 1.139 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 10.0 | imerg_early | 4.229 | 3.685 | 2.328 | 4.831 | 4.21 | 0.407 | 6,539 | 14,566 | 3,255 | 1.148 | 0.941 to 1.516 | 1.139 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 10.0 | imerg_final | 3.602 | 3.139 | 2.066 | 3.485 | 3.037 | 0.586 | 4,912 | 14,566 | 3,255 | 1.148 | 0.941 to 1.516 | 1.139 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 10.0 | era5 | 6.107 | 5.322 | 3.77 | 6.511 | 5.674 | 0.441 | 3,189 | 14,566 | 3,255 | 1.148 | 0.941 to 1.516 | 1.139 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 30.0 | pardig_nrt | 3.294 | 2.545 | 2.174 | 3.862 | 2.984 | 0.651 | 227 | 1,258 | 349 | 1.294 | 1.043 to 1.753 | 1.262 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 30.0 | imerg_early | 7.139 | 5.516 | 3.958 | 7.835 | 6.055 | 0.258 | 50 | 1,258 | 349 | 1.294 | 1.043 to 1.753 | 1.262 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 30.0 | imerg_final | 6.145 | 4.748 | 3.435 | 7.512 | 5.805 | 0.32 | 39 | 1,258 | 349 | 1.294 | 1.043 to 1.753 | 1.262 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 30.0 | era5 | 15.585 | 12.043 | 9.446 | 16.148 | 12.478 | 1.104 | 6 | 1,258 | 349 | 1.294 | 1.043 to 1.753 | 1.262 | cpu-2026-12-18/e2_train_2022.json |
 <!-- /AUTO:heavy -->
+
+Unconditional Q-Q of hourly values on the common sample (mm/h):
+
+<!-- AUTO:qq -->
+| split | quantile | gauges | pardig_nrt | imerg_early | imerg_final | era5 | source |
+|---|---:|---:|---:|---|---|---:|---|
+| heldout_2024_2025 | 0.99 | 8.0 | 5.262 | 6.57 | 7.19 | 4.965 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 0.995 | 12.5 | 7.361 | 9.19 | 10.025 | 6.822 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 0.999 | 26.9 | 15.83 | 16.49 | 17.545 | 11.905 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 0.9995 | 34.5 | 21.505 | 20.124 | 20.859 | 14.579 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| heldout_2024_2025 | 0.9999 | 54.0 | 38.957 | 28.767 | 28.134 | 22.122 | cpu-2026-12-18/e2_heldout_2024_2025.json |
+| train_2021_2023 | 0.99 | 8.5 | 5.47 |  |  | 5.132 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2021_2023 | 0.995 | 13.0 | 7.51 |  |  | 7.048 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2021_2023 | 0.999 | 25.5 | 15.038 |  |  | 12.337 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2021_2023 | 0.9995 | 32.0 | 19.563 |  |  | 14.902 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2021_2023 | 0.9999 | 48.0 | 33.079 |  |  | 20.1 | cpu-2026-12-18/e2_train_2021_2023.json |
+| train_2022 | 0.99 | 8.5 | 5.397 | 6.47 | 5.73 | 5.113 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 0.995 | 12.5 | 7.157 | 8.735 | 7.775 | 6.929 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 0.999 | 26.0 | 14.557 | 14.441 | 13.44 | 11.698 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 0.9995 | 32.5 | 19.028 | 17.12 | 16.076 | 13.886 | cpu-2026-12-18/e2_train_2022.json |
+| train_2022 | 0.9999 | 49.0 | 32.588 | 23.23 | 22.297 | 19.057 | cpu-2026-12-18/e2_train_2022.json |
+<!-- /AUTO:qq -->
 
 ## E3. Which map sees a river rise coming?
 
 Events: a station's stage first reaching its 관심 level after 24 h below it, scored only where
-every map has data for the event's 24 h. Lead = hours from the first 3-h basin total >= X to the
-crossing; after delay subtracts the source's publishing delay (gauges 0.25 h; PARDIG NRT and IMERG
-Early: the median of E4's samples, range from the docs).
+every map has data for the event's 24 h; the gauge contender only where its basin has KMA gauges
+(its own `n_events`). Lead = hours from the first 3-h basin total >= X to the crossing; after
+delay subtracts the source's publishing delay, drawn per event from E4b's per-hour delays (gauges
+a fixed 0.25 h); `after_delay_p90_to_p10` uses the delay's 90th and 10th percentiles. Sets: `all`
+(JJAS 2022 stage for August only, and 2024-2025), `heldout` (2024-2025 events), `matched` (2024-2025
+events with each map's X matched in frequency to the gauges' on 2022 hours). The `slow` class is
+H4's population: small or medium stations whose median gauge lead at X = 10 is above 6 h.
+`false_alarms` counts trigger episodes over all three years in every set (the `heldout` and
+`matched` sets restrict the events, not the false-alarm hours).
+
+<!-- AUTO:river_setup -->
+| item | value | source |
+|---|---|---|
+| stations scored | 32 | cpu-2026-12-18/e3_river.json |
+| stations dropped | 1016606 (small): stage present 0.33 < 0.5; 1003667 (small): stage present 0.33 < 0.5; 1007608 (small): stage present 0.33 < 0.5; 1022661 (small): stage present 0.33 < 0.5; 1018653 (small): stage present 0.33 < 0.5; 1022620 (small): stage present 0.33 < 0.5; 1012639 (medium): stage present 0.33 < 0.5; 1002691 (medium): stage present 0.33 < 0.5 | cpu-2026-12-18/e3_river.json |
+| slow stations (H4 population) | 1001658, 1002680, 1003605, 1006680, 1007615, 1011695, 1012640, 1013655 | cpu-2026-12-18/e3_river.json |
+| delay source | e4b server timestamps | cpu-2026-12-18/e3_river.json |
+| delay pardig_nrt median (p10-p90), h | 5.421 (3.006-7.217) | cpu-2026-12-18/e3_river.json |
+| delay imerg_early median (p10-p90), h | 4.383 (4.35-4.417) | cpu-2026-12-18/e3_river.json |
+| delay gauges median (p10-p90), h | 0.25 (0.13-0.45) | cpu-2026-12-18/e3_river.json |
+| matched X for pardig_nrt (fit 2022) | 10: 6.594, 20: 12.157, 30: 16.782 | cpu-2026-12-18/e3_river.json |
+| matched X for imerg_early (fit 2022) | 10: 8.618, 20: 14.726, 30: 21.188 | cpu-2026-12-18/e3_river.json |
+| matched X for imerg_final (fit 2022) | 10: 8.217, 20: 13.978, 30: 19.228 | cpu-2026-12-18/e3_river.json |
+| matched X for era5 (fit 2022) | 10: 7.575, 20: 12.772, 30: 18.881 | cpu-2026-12-18/e3_river.json |
+<!-- /AUTO:river_setup -->
 
 <!-- AUTO:river -->
+| set | basin_class | X_mm_3h | source_name | n_events | hit_rate | lead_h | lead_after_delay_h | after_delay_p90_to_p10 | share_positive_after_delay | false_alarms | source |
+|---|---|---:|---|---:|---:|---:|---|---|---|---:|---|
+| all | small | 10 | gauges | 53 | 0.868 | 3.5 | 3.2 | 3.05 to 3.37 | 0.66 | 203 | cpu-2026-12-18/e3_river.json |
+| all | small | 10 | pardig_nrt | 60 | 0.767 | 4.0 | -1.396 | -3.217 to 0.994 | 0.315 | 233 | cpu-2026-12-18/e3_river.json |
+| all | small | 10 | imerg_early | 60 | 0.65 | 6.0 | 1.6 | 1.583 to 1.65 | 0.416 | 332 | cpu-2026-12-18/e3_river.json |
+| all | small | 10 | imerg_final | 60 | 0.7 | 10.0 |  |  |  | 322 | cpu-2026-12-18/e3_river.json |
+| all | small | 10 | era5 | 60 | 0.583 | 5.0 |  |  |  | 234 | cpu-2026-12-18/e3_river.json |
+| all | small | 20 | gauges | 53 | 0.642 | 2.0 | 1.75 | 1.55 to 1.87 | 0.528 | 115 | cpu-2026-12-18/e3_river.json |
+| all | small | 20 | pardig_nrt | 60 | 0.3 | 2.5 | -2.418 | -4.717 to -0.506 | 0.096 | 49 | cpu-2026-12-18/e3_river.json |
+| all | small | 20 | imerg_early | 60 | 0.4 | 4.0 | -0.367 | -0.417 to -0.35 | 0.183 | 142 | cpu-2026-12-18/e3_river.json |
+| all | small | 20 | imerg_final | 60 | 0.433 | 5.5 |  |  |  | 134 | cpu-2026-12-18/e3_river.json |
+| all | small | 20 | era5 | 60 | 0.25 | 3.0 |  |  |  | 76 | cpu-2026-12-18/e3_river.json |
+| all | small | 30 | gauges | 53 | 0.434 | 2.0 | 1.75 | 1.55 to 1.87 | 0.358 | 58 | cpu-2026-12-18/e3_river.json |
+| all | small | 30 | pardig_nrt | 60 | 0.117 | 2.0 | -2.593 | -5.217 to -1.006 | 0.033 | 15 | cpu-2026-12-18/e3_river.json |
+| all | small | 30 | imerg_early | 60 | 0.217 | 3.0 | -1.383 | -1.417 to -1.35 | 0.1 | 44 | cpu-2026-12-18/e3_river.json |
+| all | small | 30 | imerg_final | 60 | 0.317 | 4.0 |  |  |  | 51 | cpu-2026-12-18/e3_river.json |
+| all | small | 30 | era5 | 60 | 0.1 | 1.5 |  |  |  | 31 | cpu-2026-12-18/e3_river.json |
+| all | medium | 10 | gauges | 29 | 1.0 | 7.0 | 6.9 | 6.55 to 6.87 | 1.0 | 529 | cpu-2026-12-18/e3_river.json |
+| all | medium | 10 | pardig_nrt | 30 | 0.933 | 6.0 | 0.621 | -1.217 to 2.994 | 0.523 | 361 | cpu-2026-12-18/e3_river.json |
+| all | medium | 10 | imerg_early | 30 | 0.867 | 8.5 | 3.667 | 4.083 to 4.15 | 0.666 | 492 | cpu-2026-12-18/e3_river.json |
+| all | medium | 10 | imerg_final | 30 | 1.0 | 8.5 |  |  |  | 502 | cpu-2026-12-18/e3_river.json |
+| all | medium | 10 | era5 | 30 | 0.8 | 7.0 |  |  |  | 353 | cpu-2026-12-18/e3_river.json |
+| all | medium | 20 | gauges | 29 | 0.966 | 4.0 | 3.9 | 3.55 to 3.87 | 0.966 | 284 | cpu-2026-12-18/e3_river.json |
+| all | medium | 20 | pardig_nrt | 30 | 0.533 | 3.0 | -2.316 | -4.217 to -0.006 | 0.143 | 67 | cpu-2026-12-18/e3_river.json |
+| all | medium | 20 | imerg_early | 30 | 0.6 | 7.0 | 2.617 | 2.583 to 2.65 | 0.4 | 191 | cpu-2026-12-18/e3_river.json |
+| all | medium | 20 | imerg_final | 30 | 0.7 | 4.0 |  |  |  | 215 | cpu-2026-12-18/e3_river.json |
+| all | medium | 20 | era5 | 30 | 0.433 | 3.0 |  |  |  | 141 | cpu-2026-12-18/e3_river.json |
+| all | medium | 30 | gauges | 29 | 0.897 | 3.0 | 2.75 | 2.55 to 2.87 | 0.862 | 142 | cpu-2026-12-18/e3_river.json |
+| all | medium | 30 | pardig_nrt | 30 | 0.267 | 1.0 | -4.248 | -6.217 to -2.006 | 0.003 | 14 | cpu-2026-12-18/e3_river.json |
+| all | medium | 30 | imerg_early | 30 | 0.233 | 10.0 | 5.617 | 5.583 to 5.65 | 0.133 | 75 | cpu-2026-12-18/e3_river.json |
+| all | medium | 30 | imerg_final | 30 | 0.333 | 3.5 |  |  |  | 80 | cpu-2026-12-18/e3_river.json |
+| all | medium | 30 | era5 | 30 | 0.267 | 2.5 |  |  |  | 59 | cpu-2026-12-18/e3_river.json |
+| all | large | 10 | gauges | 94 | 0.415 | 14.0 | 13.5 | 13.55 to 13.87 | 0.415 | 296 | cpu-2026-12-18/e3_river.json |
+| all | large | 10 | pardig_nrt | 94 | 0.351 | 10.0 | 4.716 | 2.783 to 6.994 | 0.248 | 194 | cpu-2026-12-18/e3_river.json |
+| all | large | 10 | imerg_early | 94 | 0.383 | 17.5 | 12.667 | 13.083 to 13.15 | 0.351 | 283 | cpu-2026-12-18/e3_river.json |
+| all | large | 10 | imerg_final | 94 | 0.362 | 14.5 |  |  |  | 282 | cpu-2026-12-18/e3_river.json |
+| all | large | 10 | era5 | 94 | 0.298 | 9.0 |  |  |  | 208 | cpu-2026-12-18/e3_river.json |
+| all | large | 20 | gauges | 94 | 0.309 | 8.0 | 7.75 | 7.55 to 7.87 | 0.309 | 134 | cpu-2026-12-18/e3_river.json |
+| all | large | 20 | pardig_nrt | 94 | 0.074 | 14.0 | 8.58 | 6.783 to 10.994 | 0.054 | 24 | cpu-2026-12-18/e3_river.json |
+| all | large | 20 | imerg_early | 94 | 0.191 | 12.0 | 7.617 | 7.583 to 7.65 | 0.138 | 96 | cpu-2026-12-18/e3_river.json |
+| all | large | 20 | imerg_final | 94 | 0.213 | 12.5 |  |  |  | 129 | cpu-2026-12-18/e3_river.json |
+| all | large | 20 | era5 | 94 | 0.096 | 3.0 |  |  |  | 58 | cpu-2026-12-18/e3_river.json |
+| all | large | 30 | gauges | 94 | 0.213 | 5.0 | 4.75 | 4.55 to 4.87 | 0.202 | 59 | cpu-2026-12-18/e3_river.json |
+| all | large | 30 | pardig_nrt | 94 | 0.021 | 18.0 | 12.197 | 10.783 to 14.994 | 0.021 | 6 | cpu-2026-12-18/e3_river.json |
+| all | large | 30 | imerg_early | 94 | 0.096 | 13.0 | 8.6 | 8.583 to 8.65 | 0.064 | 32 | cpu-2026-12-18/e3_river.json |
+| all | large | 30 | imerg_final | 94 | 0.096 | 8.0 |  |  |  | 38 | cpu-2026-12-18/e3_river.json |
+| all | large | 30 | era5 | 94 | 0.021 | 16.5 |  |  |  | 16 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 10 | gauges | 82 | 0.915 | 5.0 | 4.5 | 4.55 to 4.87 | 0.78 | 732 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 10 | pardig_nrt | 90 | 0.822 | 4.5 | -0.42 | -2.717 to 1.494 | 0.388 | 594 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 10 | imerg_early | 90 | 0.722 | 8.0 | 3.6 | 3.583 to 3.65 | 0.499 | 824 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 10 | imerg_final | 90 | 0.8 | 9.5 |  |  |  | 824 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 10 | era5 | 90 | 0.656 | 5.0 |  |  |  | 587 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 20 | gauges | 82 | 0.756 | 3.0 | 2.9 | 2.55 to 2.87 | 0.683 | 399 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 20 | pardig_nrt | 90 | 0.378 | 3.0 | -2.35 | -4.217 to -0.006 | 0.112 | 116 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 20 | imerg_early | 90 | 0.467 | 5.5 | 0.667 | 1.083 to 1.15 | 0.255 | 333 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 20 | imerg_final | 90 | 0.522 | 5.0 |  |  |  | 349 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 20 | era5 | 90 | 0.311 | 3.0 |  |  |  | 217 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 30 | gauges | 82 | 0.598 | 3.0 | 2.75 | 2.55 to 2.87 | 0.537 | 200 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 30 | pardig_nrt | 90 | 0.167 | 1.0 | -3.537 | -6.217 to -2.006 | 0.023 | 29 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 30 | imerg_early | 90 | 0.222 | 7.0 | 1.3 | 2.583 to 2.65 | 0.111 | 119 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 30 | imerg_final | 90 | 0.322 | 4.0 |  |  |  | 131 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 30 | era5 | 90 | 0.156 | 2.0 |  |  |  | 90 | cpu-2026-12-18/e3_river.json |
+| all | slow | 10 | gauges | 23 | 1.0 | 8.0 | 7.5 | 7.55 to 7.87 | 1.0 | 318 | cpu-2026-12-18/e3_river.json |
+| all | slow | 10 | pardig_nrt | 24 | 0.958 | 6.0 | 1.297 | -1.217 to 2.994 | 0.585 | 211 | cpu-2026-12-18/e3_river.json |
+| all | slow | 10 | imerg_early | 24 | 0.917 | 10.0 | 4.8 | 5.583 to 5.65 | 0.708 | 301 | cpu-2026-12-18/e3_river.json |
+| all | slow | 10 | imerg_final | 24 | 1.0 | 10.0 |  |  |  | 286 | cpu-2026-12-18/e3_river.json |
+| all | slow | 10 | era5 | 24 | 0.875 | 7.0 |  |  |  | 200 | cpu-2026-12-18/e3_river.json |
+| all | slow | 20 | gauges | 23 | 0.957 | 4.5 | 4.2 | 4.05 to 4.37 | 0.957 | 177 | cpu-2026-12-18/e3_river.json |
+| all | slow | 20 | pardig_nrt | 24 | 0.375 | 3.0 | -1.58 | -4.217 to -0.006 | 0.096 | 36 | cpu-2026-12-18/e3_river.json |
+| all | slow | 20 | imerg_early | 24 | 0.667 | 9.0 | 4.3 | 4.583 to 4.65 | 0.416 | 116 | cpu-2026-12-18/e3_river.json |
+| all | slow | 20 | imerg_final | 24 | 0.667 | 5.0 |  |  |  | 121 | cpu-2026-12-18/e3_river.json |
+| all | slow | 20 | era5 | 24 | 0.667 | 4.5 |  |  |  | 80 | cpu-2026-12-18/e3_river.json |
+| all | slow | 30 | gauges | 23 | 0.826 | 3.0 | 2.9 | 2.55 to 2.87 | 0.826 | 79 | cpu-2026-12-18/e3_river.json |
+| all | slow | 30 | pardig_nrt | 24 | 0.125 | 2.0 | -3.415 | -5.217 to -1.006 | 0.004 | 8 | cpu-2026-12-18/e3_river.json |
+| all | slow | 30 | imerg_early | 24 | 0.208 | 11.0 | 6.617 | 6.583 to 6.65 | 0.167 | 42 | cpu-2026-12-18/e3_river.json |
+| all | slow | 30 | imerg_final | 24 | 0.375 | 4.0 |  |  |  | 41 | cpu-2026-12-18/e3_river.json |
+| all | slow | 30 | era5 | 24 | 0.333 | 2.5 |  |  |  | 32 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 10 | gauges | 66 | 0.894 | 4.0 | 3.75 | 3.55 to 3.87 | 0.727 | 732 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 10 | pardig_nrt | 70 | 0.786 | 4.0 | -1.406 | -3.217 to 0.994 | 0.297 | 594 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 10 | imerg_early | 70 | 0.671 | 5.0 | 0.633 | 0.583 to 0.65 | 0.399 | 824 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 10 | imerg_final | 70 | 0.757 | 8.0 |  |  |  | 824 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 10 | era5 | 70 | 0.657 | 5.0 |  |  |  | 587 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 20 | gauges | 66 | 0.742 | 3.0 | 2.75 | 2.55 to 2.87 | 0.652 | 399 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 20 | pardig_nrt | 70 | 0.329 | 3.0 | -2.268 | -4.217 to -0.006 | 0.105 | 116 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 20 | imerg_early | 70 | 0.386 | 3.0 | -1.383 | -1.417 to -1.35 | 0.128 | 333 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 20 | imerg_final | 70 | 0.529 | 4.0 |  |  |  | 349 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 20 | era5 | 70 | 0.3 | 3.0 |  |  |  | 217 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 30 | gauges | 66 | 0.561 | 3.0 | 2.5 | 2.55 to 2.87 | 0.5 | 200 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 30 | pardig_nrt | 70 | 0.114 | 2.0 | -2.544 | -5.217 to -1.006 | 0.03 | 29 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 30 | imerg_early | 70 | 0.186 | 1.0 | -3.35 | -3.417 to -3.35 | 0.071 | 119 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 30 | imerg_final | 70 | 0.386 | 4.0 |  |  |  | 131 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 30 | era5 | 70 | 0.114 | 2.5 |  |  |  | 90 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 10 | gauges | 17 | 1.0 | 7.0 | 6.5 | 6.55 to 6.87 | 1.0 | 318 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 10 | pardig_nrt | 17 | 0.941 | 5.0 | -0.285 | -2.217 to 1.994 | 0.453 | 211 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 10 | imerg_early | 17 | 0.882 | 6.0 | 1.6 | 1.583 to 1.65 | 0.588 | 301 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 10 | imerg_final | 17 | 1.0 | 9.0 |  |  |  | 286 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 10 | era5 | 17 | 0.882 | 7.0 |  |  |  | 200 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 20 | gauges | 17 | 1.0 | 4.0 | 3.9 | 3.55 to 3.87 | 1.0 | 177 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 20 | pardig_nrt | 17 | 0.412 | 4.0 | -1.511 | -3.217 to 0.994 | 0.123 | 36 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 20 | imerg_early | 17 | 0.588 | 4.0 | -0.383 | -0.417 to -0.35 | 0.235 | 116 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 20 | imerg_final | 17 | 0.706 | 4.5 |  |  |  | 121 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 20 | era5 | 17 | 0.647 | 5.0 |  |  |  | 80 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 30 | gauges | 17 | 0.824 | 3.5 | 3.2 | 3.05 to 3.37 | 0.824 | 79 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 30 | pardig_nrt | 17 | 0.118 | 2.5 | -3.202 | -4.717 to -0.506 | 0.005 | 8 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 30 | imerg_early | 17 | 0.118 | 12.5 | 8.117 | 8.083 to 8.15 | 0.059 | 42 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 30 | imerg_final | 17 | 0.529 | 4.0 |  |  |  | 41 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 30 | era5 | 17 | 0.176 | 3.0 |  |  |  | 32 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 10 | gauges | 66 | 0.894 | 4.0 | 3.75 | 3.55 to 3.87 | 0.727 | 732 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 10 | pardig_nrt | 70 | 0.871 | 5.0 | 0.501 | -2.217 to 1.994 | 0.457 | 910 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 10 | imerg_early | 70 | 0.729 | 5.0 | 0.65 | 0.583 to 0.65 | 0.442 | 955 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 10 | imerg_final | 70 | 0.786 | 9.0 |  |  |  | 951 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 10 | era5 | 70 | 0.714 | 6.5 |  |  |  | 793 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 20 | gauges | 66 | 0.742 | 3.0 | 2.75 | 2.55 to 2.87 | 0.652 | 399 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 20 | pardig_nrt | 70 | 0.729 | 4.0 | -1.491 | -3.217 to 0.994 | 0.257 | 466 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 20 | imerg_early | 70 | 0.5 | 4.0 | -0.383 | -0.417 to -0.35 | 0.214 | 546 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 20 | imerg_final | 70 | 0.671 | 6.0 |  |  |  | 569 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 20 | era5 | 70 | 0.529 | 4.0 |  |  |  | 427 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 30 | gauges | 66 | 0.561 | 3.0 | 2.5 | 2.55 to 2.87 | 0.5 | 200 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 30 | pardig_nrt | 70 | 0.529 | 3.0 | -2.241 | -4.217 to -0.006 | 0.158 | 242 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 30 | imerg_early | 70 | 0.386 | 2.0 | -2.35 | -2.417 to -2.35 | 0.128 | 297 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 30 | imerg_final | 70 | 0.543 | 4.0 |  |  |  | 372 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 30 | era5 | 70 | 0.371 | 3.0 |  |  |  | 236 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 10 | gauges | 17 | 1.0 | 7.0 | 6.5 | 6.55 to 6.87 | 1.0 | 318 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 10 | pardig_nrt | 17 | 1.0 | 7.0 | 2.389 | -0.217 to 3.994 | 0.799 | 322 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 10 | imerg_early | 17 | 0.941 | 5.5 | 0.667 | 1.083 to 1.15 | 0.587 | 341 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 10 | imerg_final | 17 | 1.0 | 10.0 |  |  |  | 334 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 10 | era5 | 17 | 0.941 | 8.0 |  |  |  | 281 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 20 | gauges | 17 | 1.0 | 4.0 | 3.9 | 3.55 to 3.87 | 1.0 | 177 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 20 | pardig_nrt | 17 | 0.941 | 4.0 | -1.191 | -3.217 to 0.994 | 0.338 | 157 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 20 | imerg_early | 17 | 0.706 | 4.5 | -0.333 | 0.083 to 0.15 | 0.352 | 192 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 20 | imerg_final | 17 | 0.882 | 5.0 |  |  |  | 193 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 20 | era5 | 17 | 0.765 | 6.0 |  |  |  | 149 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 30 | gauges | 17 | 0.824 | 3.5 | 3.2 | 3.05 to 3.37 | 0.824 | 79 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 30 | pardig_nrt | 17 | 0.765 | 3.0 | -2.186 | -4.217 to -0.006 | 0.179 | 86 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 30 | imerg_early | 17 | 0.588 | 4.0 | -0.383 | -0.417 to -0.35 | 0.235 | 102 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 30 | imerg_final | 17 | 0.765 | 4.0 |  |  |  | 129 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 30 | era5 | 17 | 0.765 | 4.0 |  |  |  | 84 | cpu-2026-12-18/e3_river.json |
 <!-- /AUTO:river -->
 
-## E4. How fresh is each live map? (samples)
+Paired PARDIG NRT minus IMERG Early lead (events where both triggered), before and after each
+event's delays; CI bootstraps events and delays together:
+
+<!-- AUTO:river_paired -->
+| set | basin_class | X_mm_3h | when | pardig_minus_early_median_h | ci | n | source |
+|---|---|---:|---|---:|---|---:|---|
+| all | slow | 10 | before | -1.0 | -8.0 to 0.0 | 21 | cpu-2026-12-18/e3_river.json |
+| all | slow | 10 | after | -2.216 | -8.122 to -0.13 | 21 | cpu-2026-12-18/e3_river.json |
+| all | slow | 20 | before | -1.0 | -13.5 to 1.0 | 6 | cpu-2026-12-18/e3_river.json |
+| all | slow | 20 | after | -2.489 | -14.04 to 0.422 | 6 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 10 | before | -1.0 | -1.0 to 0.0 | 60 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 10 | after | -1.935 | -2.882 to -0.958 | 60 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 20 | before | -1.0 | -2.0 to 0.0 | 21 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 20 | after | -2.159 | -4.793 to -1.007 | 21 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 30 | before | -6.5 | -11.0 to -1.0 | 8 | cpu-2026-12-18/e3_river.json |
+| all | small+medium | 30 | after | -7.876 | -12.851 to -1.981 | 8 | cpu-2026-12-18/e3_river.json |
+| all | medium | 10 | before | -1.0 | -4.512 to 0.0 | 24 | cpu-2026-12-18/e3_river.json |
+| all | medium | 10 | after | -2.044 | -5.031 to -0.605 | 24 | cpu-2026-12-18/e3_river.json |
+| all | medium | 20 | before | -2.0 | -9.0 to 0.0 | 10 | cpu-2026-12-18/e3_river.json |
+| all | medium | 20 | after | -2.845 | -8.94 to -0.244 | 10 | cpu-2026-12-18/e3_river.json |
+| all | medium | 30 | before | -10.0 | -22.0 to -2.0 | 4 | cpu-2026-12-18/e3_river.json |
+| all | medium | 30 | after | -11.062 | -22.277 to -3.494 | 4 | cpu-2026-12-18/e3_river.json |
+| all | large | 10 | before | 0.0 | -4.0 to 0.0 | 31 | cpu-2026-12-18/e3_river.json |
+| all | large | 10 | after | -1.969 | -5.039 to -0.24 | 31 | cpu-2026-12-18/e3_river.json |
+| all | large | 20 | before | -1.0 | -2.0 to 1.0 | 7 | cpu-2026-12-18/e3_river.json |
+| all | large | 20 | after | -1.331 | -3.807 to 1.772 | 7 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 10 | before | 0.0 | -2.0 to 0.512 | 14 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 10 | after | -1.774 | -3.95 to 0.819 | 14 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 20 | before | 0.0 | -2.0 to 2.0 | 4 | cpu-2026-12-18/e3_river.json |
+| heldout | slow | 20 | after | -1.011 | -2.949 to 1.568 | 4 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 10 | before | 0.0 | -1.0 to 0.0 | 43 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 10 | after | -1.17 | -2.131 to -0.149 | 43 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 20 | before | 0.0 | -2.0 to 0.0 | 13 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 20 | after | -1.22 | -3.041 to 0.083 | 13 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 30 | before | -2.5 | -22.0 to 0.0 | 4 | cpu-2026-12-18/e3_river.json |
+| heldout | small+medium | 30 | after | -3.911 | -22.379 to -0.649 | 4 | cpu-2026-12-18/e3_river.json |
+| heldout | medium | 10 | before | -1.0 | -1.0 to 0.0 | 13 | cpu-2026-12-18/e3_river.json |
+| heldout | medium | 10 | after | -1.186 | -2.976 to 0.036 | 13 | cpu-2026-12-18/e3_river.json |
+| heldout | medium | 20 | before | -2.0 | -2.0 to 7.0 | 5 | cpu-2026-12-18/e3_river.json |
+| heldout | medium | 20 | after | -1.379 | -4.015 to 5.04 | 5 | cpu-2026-12-18/e3_river.json |
+| heldout | large | 10 | before | 0.0 | 0.0 to 0.0 | 25 | cpu-2026-12-18/e3_river.json |
+| heldout | large | 10 | after | -1.117 | -2.798 to 0.707 | 25 | cpu-2026-12-18/e3_river.json |
+| heldout | large | 20 | before | 0.0 | -2.0 to 7.0 | 5 | cpu-2026-12-18/e3_river.json |
+| heldout | large | 20 | after | -0.956 | -3.022 to 5.039 | 5 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 10 | before | 0.5 | -1.0 to 3.0 | 16 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 10 | after | 0.156 | -2.545 to 2.396 | 16 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 20 | before | 0.0 | -1.0 to 1.5 | 12 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 20 | after | -0.851 | -2.389 to 0.798 | 12 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 30 | before | -0.5 | -1.0 to 2.0 | 8 | cpu-2026-12-18/e3_river.json |
+| matched | slow | 30 | after | -1.058 | -2.91 to 0.734 | 8 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 10 | before | 0.0 | -1.0 to 1.0 | 49 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 10 | after | -0.948 | -1.961 to 0.176 | 49 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 20 | before | 0.0 | -1.0 to 1.0 | 35 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 20 | after | -0.259 | -1.184 to 0.746 | 35 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 30 | before | 0.0 | -1.0 to 1.0 | 21 | cpu-2026-12-18/e3_river.json |
+| matched | small+medium | 30 | after | -0.812 | -1.976 to 0.656 | 21 | cpu-2026-12-18/e3_river.json |
+| matched | medium | 10 | before | 0.0 | -2.0 to 1.0 | 15 | cpu-2026-12-18/e3_river.json |
+| matched | medium | 10 | after | -1.109 | -2.988 to 0.825 | 15 | cpu-2026-12-18/e3_river.json |
+| matched | medium | 20 | before | 1.0 | -1.0 to 3.0 | 13 | cpu-2026-12-18/e3_river.json |
+| matched | medium | 20 | after | 0.173 | -1.937 to 2.763 | 13 | cpu-2026-12-18/e3_river.json |
+| matched | medium | 30 | before | 0.0 | -1.0 to 2.0 | 8 | cpu-2026-12-18/e3_river.json |
+| matched | medium | 30 | after | -0.16 | -2.463 to 2.212 | 8 | cpu-2026-12-18/e3_river.json |
+| matched | large | 10 | before | 1.0 | 0.0 to 1.0 | 27 | cpu-2026-12-18/e3_river.json |
+| matched | large | 10 | after | -0.136 | -1.228 to 0.967 | 27 | cpu-2026-12-18/e3_river.json |
+| matched | large | 20 | before | 1.0 | 0.0 to 1.0 | 17 | cpu-2026-12-18/e3_river.json |
+| matched | large | 20 | after | -0.155 | -1.854 to 1.799 | 17 | cpu-2026-12-18/e3_river.json |
+| matched | large | 30 | before | 0.0 | -1.0 to 1.0 | 8 | cpu-2026-12-18/e3_river.json |
+| matched | large | 30 | after | -1.065 | -3.202 to 0.77 | 8 | cpu-2026-12-18/e3_river.json |
+<!-- /AUTO:river_paired -->
+
+## E4. How fresh is each live map?
+
+E4b: the delay of every live hour since 2026-10-23, from the servers' timestamps (PARDIG object
+`timeCreated`, IMERG Early file listing): an hour is usable when its last part lands. Off-season
+(October to December) only; summer delays are not measured.
+
+<!-- AUTO:delay -->
+| product | n_hours | min | p10 | median | p90 | max | window_utc | source |
+|---|---:|---:|---|---|---|---:|---|---|
+| pardig_nrt | 1,192 | 2.679 | 3.005 | 5.421 | 7.217 | 10.886 | 2026-10-29T07:00 to 2026-12-17T22:00 | cpu-2026-12-18/e4b_delay.json |
+| imerg_early | 1,195 | 4.333 | 4.35 | 4.383 | 4.417 | 7.067 | 2026-10-29T07:00 to 2026-12-17T22:00 | cpu-2026-12-18/e4b_delay.json |
+| pardig_minus_early_same_hour | 1,192 | -2.786 | -1.505 | 1.053 | 2.828 | 6.486 | 2026-10-29T07:00 to 2026-12-17T22:00 | cpu-2026-12-18/e4b_delay.json |
+| pardig_nrt leading late run (left out) | 150 | 32.88 |  |  |  | 185.5 | 2026-10-23T01:00 to 2026-10-29T06:00 | cpu-2026-12-18/e4b_delay.json |
+<!-- /AUTO:delay -->
+
+E4 samples of the newest frame's age (kept for reference; they mix delay with the wait for the
+next batch):
 
 <!-- AUTO:latency -->
+| checked_utc | pardig_age_h | imerg_early_age_h | source |
+|---|---:|---:|---|
+| 2026-12-17T21:54:30+00:00 | 5.41 | 4.91 | latency/e4_latency_20261217T2154.json |
+| 2026-12-17T22:17:07+00:00 | 5.79 | 5.29 | latency/e4_latency_20261217T2217.json |
+| 2026-12-17T23:30:29+00:00 | 7.01 | 5.51 | latency/e4_latency_20261217T2330.json |
+| 2026-12-18T04:18:14+00:00 | 5.8 | 5.3 | latency/e4_latency_20261218T0418.json |
 <!-- /AUTO:latency -->
 
 ## E6. Fractions Skill Score (held-out split)
 
+No CI here: at 10 mm/h PARDIG and IMERG Final are within about 0.03 of each other at every
+scale (read as a tie); only 30 mm/h separates the maps.
+
 <!-- AUTO:fss -->
+| window | n_windows | pardig_nrt | imerg_early | imerg_final | era5 | source |
+|---|---:|---:|---:|---:|---:|---|
+| 10mm_3cells | 109 | 0.451 | 0.274 | 0.419 | 0.144 | cpu-2026-12-18/e6_fss.json |
+| 10mm_5cells | 58 | 0.494 | 0.326 | 0.48 | 0.174 | cpu-2026-12-18/e6_fss.json |
+| 10mm_9cells | 25 | 0.541 | 0.382 | 0.51 | 0.194 | cpu-2026-12-18/e6_fss.json |
+| 10mm_15cells | 11 | 0.474 | 0.333 | 0.442 | 0.181 | cpu-2026-12-18/e6_fss.json |
+| 30mm_3cells | 109 | 0.319 | 0.027 | 0.072 | 0.003 | cpu-2026-12-18/e6_fss.json |
+| 30mm_5cells | 58 | 0.404 | 0.043 | 0.077 | 0.004 | cpu-2026-12-18/e6_fss.json |
+| 30mm_9cells | 25 | 0.381 | 0.053 | 0.086 | 0.002 | cpu-2026-12-18/e6_fss.json |
+| 30mm_15cells | 11 | 0.168 | 0.01 | 0.05 | 0.001 | cpu-2026-12-18/e6_fss.json |
 <!-- /AUTO:fss -->
 
 ## Failed and dead-end runs
 
 <!-- AUTO:failures -->
+(no rows)
 <!-- /AUTO:failures -->

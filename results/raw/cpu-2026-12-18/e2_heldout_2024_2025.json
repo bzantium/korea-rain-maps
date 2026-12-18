@@ -1,0 +1,180 @@
+{
+ "split": "heldout_2024_2025",
+ "n_gauges": 639,
+ "by_threshold": {
+  "10": {
+   "n_gauge_hours": 27624,
+   "pardig_nrt": {
+    "median_ratio": 2.6581315994262695,
+    "median_ratio_3x3max": 1.7856471538543701,
+    "ratio_on_product_hours": 0.9446727633476257,
+    "n_product_hours": 9776,
+    "median_ratio_dense_cells": 2.855067729949951,
+    "excess_over_floor": 2.233104715252916,
+    "excess_over_floor_dense_cells": 2.398551377777457
+   },
+   "imerg_early": {
+    "median_ratio": 4.915660858154297,
+    "median_ratio_3x3max": 2.5751073360443115,
+    "ratio_on_product_hours": 0.31713998317718506,
+    "n_product_hours": 14930,
+    "median_ratio_dense_cells": 5.21600341796875,
+    "excess_over_floor": 4.1296621443791075,
+    "excess_over_floor_dense_cells": 4.381980873315459
+   },
+   "imerg_final": {
+    "median_ratio": 3.1381101608276367,
+    "median_ratio_3x3max": 1.7564542293548584,
+    "ratio_on_product_hours": 0.45969024300575256,
+    "n_product_hours": 18480,
+    "median_ratio_dense_cells": 3.4235587120056152,
+    "excess_over_floor": 2.6363362139932534,
+    "excess_over_floor_dense_cells": 2.8761424394394433
+   },
+   "era5": {
+    "median_ratio": 7.343327522277832,
+    "median_ratio_3x3max": 4.130473613739014,
+    "ratio_on_product_hours": 0.327547550201416,
+    "n_product_hours": 6254,
+    "median_ratio_dense_cells": 8.379055976867676,
+    "excess_over_floor": 6.169152542780264,
+    "excess_over_floor_dense_cells": 7.039271274360524
+   },
+   "floor_gauge_pair": {
+    "median_ratio": 1.2000000476837158,
+    "n": 16651,
+    "iqr": [
+     0.9166666865348816,
+     1.884615421295166
+    ]
+   },
+   "floor_cell_mean": {
+    "median_ratio": 1.1903300285339355,
+    "n": 4138,
+    "iqr": [
+     0.9600661993026733,
+     1.6853933334350586
+    ],
+    "leave_one_out": true
+   },
+   "n_gauge_hours_dense_cells": 4142
+  },
+  "30": {
+   "n_gauge_hours": 2759,
+   "pardig_nrt": {
+    "median_ratio": 3.1147990226745605,
+    "median_ratio_3x3max": 2.045341968536377,
+    "ratio_on_product_hours": 0.7216670513153076,
+    "n_product_hours": 771,
+    "median_ratio_dense_cells": 3.548701047897339,
+    "excess_over_floor": 2.3841478898614787,
+    "excess_over_floor_dense_cells": 2.7162677442440044
+   },
+   "imerg_early": {
+    "median_ratio": 7.11586856842041,
+    "median_ratio_3x3max": 3.7687368392944336,
+    "ratio_on_product_hours": 0.18130871653556824,
+    "n_product_hours": 297,
+    "median_ratio_dense_cells": 8.946608543395996,
+    "excess_over_floor": 5.446670205181872,
+    "excess_over_floor_dense_cells": 6.847966024414295
+   },
+   "imerg_final": {
+    "median_ratio": 4.665071487426758,
+    "median_ratio_3x3max": 2.601762294769287,
+    "ratio_on_product_hours": 0.35253459215164185,
+    "n_product_hours": 241,
+    "median_ratio_dense_cells": 5.286783218383789,
+    "excess_over_floor": 3.570766608643412,
+    "excess_over_floor_dense_cells": 4.046640878756216
+   },
+   "era5": {
+    "median_ratio": 18.97623062133789,
+    "median_ratio_3x3max": 10.699258804321289,
+    "ratio_on_product_hours": 0.11936599016189575,
+    "n_product_hours": 78,
+    "median_ratio_dense_cells": 21.55138397216797,
+    "excess_over_floor": 14.524898673732018,
+    "excess_over_floor_dense_cells": 16.49598778181176
+   },
+   "floor_gauge_pair": {
+    "median_ratio": 1.3461538553237915,
+    "n": 1305,
+    "iqr": [
+     1.0190476179122925,
+     2.127659559249878
+    ]
+   },
+   "floor_cell_mean": {
+    "median_ratio": 1.3064621686935425,
+    "n": 334,
+    "iqr": [
+     1.0834126472473145,
+     2.02295184135437
+    ],
+    "leave_one_out": true
+   },
+   "n_gauge_hours_dense_cells": 335
+  }
+ },
+ "qq": {
+  "q": [
+   0.99,
+   0.995,
+   0.999,
+   0.9995,
+   0.9999
+  ],
+  "gauges": [
+   8.0,
+   12.5,
+   26.899999618530273,
+   34.5,
+   54.0
+  ],
+  "pardig_nrt": [
+   5.261765956878662,
+   7.361143112182617,
+   15.829533576965332,
+   21.5054988861084,
+   38.95695877075195
+  ],
+  "imerg_early": [
+   6.570000171661377,
+   9.190000534057617,
+   16.489999771118164,
+   20.12439727783203,
+   28.76688003540039
+  ],
+  "imerg_final": [
+   7.190000057220459,
+   10.024999618530273,
+   17.545000076293945,
+   20.859397888183594,
+   28.133758544921875
+  ],
+  "era5": [
+   4.964738845825195,
+   6.821895122528076,
+   11.90509033203125,
+   14.579035758972168,
+   22.122055053710938
+  ]
+ },
+ "_run": {
+  "split": "heldout_2024_2025"
+ },
+ "_meta": {
+  "git_sha": "99bd7c4-dirty",
+  "time": "2026-12-18T14:34:16+0900",
+  "platform": "Linux-x86_64",
+  "python": "3.15.2",
+  "versions": {
+   "numpy": "2.5.5"
+  },
+  "env": {
+   "GAUGES": "kma",
+   "RUN_TAG": "cpu-2026-12-18"
+  }
+ }
+}

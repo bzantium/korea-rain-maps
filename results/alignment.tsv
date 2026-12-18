@@ -1,0 +1,5 @@
+product	best_lag_h	corr_lag0	corr_best	source
+pardig_nrt	0	0.712	0.712	cpu-2026-12-18/e0_alignment.json
+imerg_early	0	0.458	0.458	cpu-2026-12-18/e0_alignment.json
+imerg_final	0	0.539	0.539	cpu-2026-12-18/e0_alignment.json
+era5	2	0.345	0.394	cpu-2026-12-18/e0_alignment.json

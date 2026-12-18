@@ -1,0 +1,14 @@
+split	source_name	harmonic1_peak_hour_kst	phase_minus_gauges_h	phase_ci	profile_corr	argmax_hour_kst	mean_mmh	source
+heldout_2024_2025	gauges	7.762	0.0	0.0 to 0.0	1.0	6	0.294	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	pardig_nrt	10.544	2.782	-4.696 to 7.935	0.802	6	0.216	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	imerg_early	11.794	4.031	-9.52 to 9.715	0.475	13	0.298	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	imerg_final	11.375	3.613	-8.03 to 7.731	0.594	11	0.318	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	era5	9.195	1.432	-4.291 to 6.334	0.846	15	0.262	cpu-2026-12-18/e1_heldout_2024_2025.json
+train_2021_2023	gauges	13.003	0.0	0.0 to 0.0	1.0	18	0.326	cpu-2026-12-18/e1_train_2021_2023.json
+train_2021_2023	pardig_nrt	13.512	0.509	-10.437 to 7.861	0.793	16	0.246	cpu-2026-12-18/e1_train_2021_2023.json
+train_2021_2023	era5	10.911	-2.092	-10.993 to 9.502	0.505	15	0.288	cpu-2026-12-18/e1_train_2021_2023.json
+train_2022	gauges	0.87	0.0	0.0 to 0.0	1.0	5	0.319	cpu-2026-12-18/e1_train_2022.json
+train_2022	pardig_nrt	17.502	-7.367	-8.476 to 9.881	0.688	18	0.23	cpu-2026-12-18/e1_train_2022.json
+train_2022	imerg_early	14.351	-10.518	-9.981 to 10.319	0.374	6	0.315	cpu-2026-12-18/e1_train_2022.json
+train_2022	imerg_final	10.331	9.461	-10.631 to 11.153	0.582	5	0.276	cpu-2026-12-18/e1_train_2022.json
+train_2022	era5	7.866	6.996	-11.333 to 10.63	0.018	15	0.275	cpu-2026-12-18/e1_train_2022.json

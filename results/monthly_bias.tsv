@@ -1,0 +1,11 @@
+split	product	jun	jul	aug	sep	source
+heldout_2024_2025	pardig_nrt	0.66	0.744	0.82	0.724	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	imerg_early	1.013	0.952	1.438	0.827	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	imerg_final	1.111	1.059	1.096	1.082	cpu-2026-12-18/e1_heldout_2024_2025.json
+heldout_2024_2025	era5	1.002	0.82	0.941	0.88	cpu-2026-12-18/e1_heldout_2024_2025.json
+train_2021_2023	pardig_nrt	0.784	0.722	0.757	0.775	cpu-2026-12-18/e1_train_2021_2023.json
+train_2021_2023	era5	0.907	0.818	0.882	0.986	cpu-2026-12-18/e1_train_2021_2023.json
+train_2022	pardig_nrt	0.698	0.725	0.727	0.731	cpu-2026-12-18/e1_train_2022.json
+train_2022	imerg_early	0.768	0.845	1.054	1.294	cpu-2026-12-18/e1_train_2022.json
+train_2022	imerg_final	0.855	0.924	0.833	0.877	cpu-2026-12-18/e1_train_2022.json
+train_2022	era5	0.746	1.008	0.793	0.972	cpu-2026-12-18/e1_train_2022.json

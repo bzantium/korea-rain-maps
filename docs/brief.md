@@ -49,6 +49,10 @@
     20-21 KST), LR 44.7 mm/h; the widely reported Dongjak AWS figure for that hour is
     141.5 mm/h (press value, not yet pulled from KMA). About 3x, in the 2-3.5x range the owner
     named; the research found no published source for that range, so E2 measures it.
+    Correction (review E2-2): that 3x set a press figure (likely a moving 60-min maximum) against
+    the box's wettest PARDIG cell. KMA's clock hour at that AWS (기상청, hour ending 21:00 KST) is
+    136.5 mm; PARDIG's own cell 24.1 mm (5.7x), its 3x3 maximum 39.7 mm (3.4x). The post quotes
+    these matched numbers; H2's 1.5-4 band is about the median over all hours >= 30 mm/h.
   - P3 (`results/probe/p3_imerg_hh.json`, `p3_imerg_timing.txt`): IMERG V07 half-hourly Early
     and Final both answer OPeNDAP Korea-box requests (about 11 KB each). Typical 1.3-2.2 s per
     request, the first hit on a Final file about 24 s; gpm1 refused connections, gpm2 worked.

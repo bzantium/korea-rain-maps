@@ -1,0 +1,20 @@
+{
+ "checked_utc": "2026-12-18T04:18:14+00:00",
+ "pardig_newest_valid": "2026-12-17T22:30:00+00:00",
+ "pardig_age_h": 5.8,
+ "imerg_early_newest_end": "2026-12-17T23:00:00+00:00",
+ "imerg_early_age_h": 5.3,
+ "_run": {
+  "sample": "20261218T0418"
+ },
+ "_meta": {
+  "git_sha": "9aa2169-dirty",
+  "time": "2026-12-18T13:18:22+0900",
+  "platform": "Linux-x86_64",
+  "python": "3.15.2",
+  "versions": {
+   "numpy": "2.5.5"
+  },
+  "env": {}
+ }
+}

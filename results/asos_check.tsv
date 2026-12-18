@@ -1,0 +1,2 @@
+n_pairs	n_stations	share_equal_0p05	corr	max_abs_diff	sum_ratio	source
+1283864	94	0.99985	1.0	5.6	1.0	cpu-2026-12-18/e0b_asos_check.json

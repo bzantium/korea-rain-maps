@@ -71,3 +71,88 @@
   IMERG about 310 of 372 days per product, stage hourly for the 40 stations done (360 files),
   gauge metadata 236 of 255. Restarted through `~/.local/bin/heavy`. GES DISC answered HTTP 500
   at restart, so IMERG now runs from `scripts/pull_imerg.sh`, which retries every 10 minutes.
+
+## Round E2: Phase 2, step exp-review-1 (runs), 2026-12-18 afternoon
+
+- **KMA key works** (owner, 2026-12-18). P1-5 check: `awsh var=RN` answers for 2016, 2021 and
+  2025 hours (690-726 stations, ASOS included, about 0.2 s), with RN_HR1 and minute-count QC
+  fields; QC rule written into plan.md before any scoring.
+- **D1 done** with `pull/kma.py` / `scripts/pull_kma.sh` (12:47-14:16 KST, 1.5 h): station lists
+  2021-2025, 20 ASOS months, all 610 JJAS days of `awsh` (14,640 hour calls), 16,533 calls on the
+  day (stop at 19,000). About one request in five hangs with no answer, so the puller uses a 4 s
+  timeout, quick retries and 6 requests in flight; no key in any log (scanned). ASOS rows of
+  `awsh` match `kma_sfctm3` exactly (E0b, 1.28 M station-hours).
+- **Truth set:** KMA ASOS + AWS (639 stations held-out, 651 in 2021-2023 after the 90% rule)
+  replaces the WAMIS Han-basin first pass for E1, E2, E5, E6 and is the gauge contender in E3.
+  540 of 639 stations report in 0.5 mm steps (tipping buckets) and stay out of the 0.1 mm/h row.
+- **E0:** PARDIG NRT, IMERG Early and Final peak at lag 0 on 2022-08-07/11. ERA5 peaks at +2 h,
+  but its curve is flat over the whole of August 2022 (lag 0 0.279, +1 0.281 outside the storm),
+  unlike a clock error; kept at its documented convention, with a +1 h sensitivity row in E1
+  (ranking unchanged: ERA5 CSI moves by at most 0.014).
+- **E1 (H1 holds):** held-out 2024-2025, CSI at 1 mm/h PARDIG 0.548, IMERG Final 0.384,
+  IMERG Early 0.326, ERA5 0.347; PARDIG minus Final +0.164 [0.150, 0.181]; at 10 mm/h 0.210 vs
+  0.160, +0.050 [0.019, 0.084]. Same order in 2022 and in 2021-2023 (PARDIG vs ERA5). Ceiling
+  (gauge pairs in one cell, 336 pairs): 0.66 at 1 mm/h, 0.49 at 10, 0.30 at 30.
+- **E2 (H2 holds):** gauge hours >= 30 mm/h, held-out: median gauge/map ratio PARDIG 3.1, IMERG
+  Final 4.7, Early 7.1, ERA5 19.0; floor (cell mean) 1.20, so excess 2.6 vs 3.9 / 5.9 / 15.8.
+  3x3 max brings PARDIG to 2.0. PARDIG is dry overall: mean 0.216 vs gauges 0.294 mm/h held-out.
+- **E3 (H4 false as registered):** 32 of 40 stations scored (8 lack stage; corrected in review E2-9), JJAS 2022 (stage for August only so far) and
+  2024-2025; 90 crossings at small and medium stations, 94 at large main stems (Paldang-regulated
+  잠수교, tidal 전류리, Imjin). H4's population, slow basins (median gauge lead at X = 10 mm per 3 h
+  above 6 h, defined from gauges only): 8 stations, 24 events. Lead after delay at X = 10: gauges
+  +7.8 h, IMERG Early +4.7 h, PARDIG +0.2 h (range -2.0 to +4.0 over the docs' 2-8 h delay);
+  PARDIG minus Early -1.5 h, CI [-8.5, -0.5] (n 21). IMERG Early fires more (301 false alarms vs
+  211); with triggers matched in frequency to the gauges (PARDIG X = 6.8, Early 9.4 for nominal 10)
+  PARDIG +2.7 h, Early +5.2 h, difference -0.5 h, CI [-2.0, 1.5]. PARDIG's basin-mean 3-h totals
+  run dry (its matched X is about 2/3 of nominal), consistent with its 0.74 overall mean ratio.
+- **E4:** 4 samples (corrected in review E2-1), all on 2026-12-17/18 (PARDIG 5.4-7.0 h old, IMERG Early 4.9-5.5 h);
+  sampler restarted (every 3 h).
+- **E6:** FSS held-out, 10 mm/h at about 50 km (5 cells): PARDIG 0.49, Final 0.48, Early 0.33,
+  ERA5 0.17; at 30 mm/h PARDIG 0.40, Final 0.08.
+- **WAMIS:** one gauge never answers, which stalled the loop for hours; `hourly` now skips a
+  station-month after its retries (picked up by the running loop). Its script now puts the 2022
+  stage months before the rest of the 2022 gauges (takes effect at its next retry).
+- **Compute (summed background job wall, conservative):** IMERG about 4.5 h, WAMIS about 8 h so
+  far (still running, about 6 h left in its queue), KMA 1.5 h, ERA5 0.15 h, PARDIG and analysis
+  about 0.3 h, probes 0.1 h: about 14.5 h of the 30 h cap; elapsed machine time 06:14-14:20.
+
+## Round E2 review: Phase 2, step exp-review-1 (review and fixes), 2026-12-18
+
+- **Review:** lenses method, repro, scope as subagents (no Workflow tool here), skeptics per kind.
+  14 gaps after merging, 13 kept (2 high, 6 medium, 5 low), 1 refuted (forecast proposal stays a
+  proposal). Record in `docs/reviews/E2/`, ledger E2-1 to E2-13.
+- **E2-1 (high), fixed in code:** the four E4 samples were a poor delay estimate. E4b reads every
+  live hour's publishing time from the servers: PARDIG NRT object `timeCreated`, IMERG Early file
+  listing. 2026-10-29 to 12-17 (1,192 hours; a leading 150-hour batch created 1.4-7.7 days late,
+  the tail of the 2026-10-22 backfill, reported apart): PARDIG median 5.4 h (p10-p90 3.0-7.2,
+  max 10.9), IMERG Early 4.4 h (4.35-4.42); same hour, PARDIG 1.1 h later (median). Off-season.
+  E3 now draws each event's delay from these lists inside its bootstrap, scores the gauge
+  contender only where its basin has gauges (E2-6), fits matched triggers on 2022 and scores
+  2024-2025 events.
+- **E3 now (H4):** slow basins, all events, nominal X = 10: lead after delay gauges +7.5 h, IMERG
+  Early +4.8 h, PARDIG +1.3 h (p90-p10 delay range -1.2 to +3.0); paired PARDIG minus Early after
+  delay -2.2 h [-8.1, -0.1] (n 21): H4's second clause false as registered. Held-out only:
+  -1.8 h [-4.0, +0.8] (n 14). Matched triggers, held-out: before delay +0.5 h [-1.0, 3.0], after
+  +0.2 h [-2.5, 2.4] (n 16): the two maps see the same rise; IMERG Early's edge in the nominal
+  rule comes from being wetter in basin means plus PARDIG's extra hour of delay. Brief criterion
+  (b) holds narrowly (90 crossings at small and medium stations; slow-basin PARDIG median after
+  delay +1.3 h, medium +0.6 h), but the promise's "hours to spare" for the river does not fit
+  these numbers: the owner's call (promise change), asked in the report.
+- **Other fixes:** E2 floor leave-one-out (1.31, IQR 1.08-2.02 held-out at 30 mm/h; PARDIG excess
+  2.4 vs Final 3.6, Early 5.4, ERA5 14.5, same ranking); E5 as first-harmonic phase with a day
+  bootstrap: H3 is inconclusive (PARDIG minus gauges +2.8 h, CI -4.7 to +7.9; profile correlation
+  0.80 vs IMERG 0.48-0.59, ERA5 0.85); per-threshold counts (0.1 mm/h scores 99 fine-step stations;
+  its gauge-pair ceiling has 2 usable pairs, not quotable); AUTO tables for every quoted number.
+  Seoul case corrected in the brief (E2-2).
+- **Scope:** WAMIS gauges parked; the running held-out gauge step is left to finish because the
+  owner said to leave the loop running; at its next retry the script does only the 2022 stage
+  months (E3 then freezes, E2-12). IMERG 2021/2023 and E2t closed (E2-11, E2-13).
+- **H1 and H2 unchanged by the fixes** (E1 and E2 reran on committed code; run tag
+  cpu-2026-12-18).
+- **Compute (summed background job wall):** IMERG 4.5 h, WAMIS about 8.3 h (06:21-14:40, still
+  running, about 2.5 h queued), KMA 1.5 h, E4b 0.3 h, ERA5 and PARDIG 0.2 h, analysis and reruns
+  about 0.5 h, probes 0.1 h: about 15.4 h of 30 h; about 18 h when the WAMIS queue ends.
+- **Next:** owner answers (river promise wording; forecast proposal; stop the WAMIS gauge step
+  early?). Then round 2 (exp-review-2) only for what the answers need: E3 rerun with the 2022
+  stage months (frozen otherwise), E4 sampler to 7 days as a cross-check of E4b. Then Phase 3
+  draft, river section 300-400 words.

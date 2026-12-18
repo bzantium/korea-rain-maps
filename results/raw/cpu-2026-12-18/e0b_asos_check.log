@@ -1,0 +1,2 @@
+{'n_pairs': 1283864, 'n_stations': 94, 'share_equal_0p05': 0.9998465569561885, 'share_equal_0p55': 0.999992989911704, 'corr': 0.9999924261428367, 'max_abs_diff': 5.6, 'sum_ratio_awsh_over_sfctm3': 0.9999756797727795, 'days_awsh_pulled': 610}
+saved ../results/raw/cpu-2026-12-18/e0b_asos_check.json

@@ -1,0 +1,9 @@
+10 3 {'n_windows': 109, 'pardig_nrt': 0.451, 'imerg_early': 0.274, 'imerg_final': 0.419, 'era5': 0.144}
+10 5 {'n_windows': 58, 'pardig_nrt': 0.494, 'imerg_early': 0.326, 'imerg_final': 0.48, 'era5': 0.174}
+10 9 {'n_windows': 25, 'pardig_nrt': 0.541, 'imerg_early': 0.382, 'imerg_final': 0.51, 'era5': 0.194}
+10 15 {'n_windows': 11, 'pardig_nrt': 0.474, 'imerg_early': 0.333, 'imerg_final': 0.442, 'era5': 0.181}
+30 3 {'n_windows': 109, 'pardig_nrt': 0.319, 'imerg_early': 0.027, 'imerg_final': 0.072, 'era5': 0.003}
+30 5 {'n_windows': 58, 'pardig_nrt': 0.404, 'imerg_early': 0.043, 'imerg_final': 0.077, 'era5': 0.004}
+30 9 {'n_windows': 25, 'pardig_nrt': 0.381, 'imerg_early': 0.053, 'imerg_final': 0.086, 'era5': 0.002}
+30 15 {'n_windows': 11, 'pardig_nrt': 0.168, 'imerg_early': 0.01, 'imerg_final': 0.05, 'era5': 0.001}
+saved ../results/raw/cpu-2026-12-18/e6_fss.json
