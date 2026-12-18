@@ -280,7 +280,25 @@ def era5_shift(dirs):
     return header, rows
 
 
-TABLES = {"alignment": alignment, "case_seoul": case_seoul, "detection": detection, "ceiling": ceiling,
+def lr_vs_nrt(dirs):
+    header = ["threshold_mmh", "pardig_nrt_csi", "pardig_lr_csi", "lr_minus_nrt", "ci", "n_stations", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if rel.startswith("e7_") and not d.get("failed"):
+            for t, v in d["thresholds"].items():
+                ci = v["lr_minus_nrt_csi_ci"]
+                rows.append([float(t), r3(v["pardig_nrt"]["csi"]), r3(v["pardig_lr"]["csi"]),
+                             r3(v["lr_minus_nrt_csi"]), f"{r3(ci[0])} to {r3(ci[1])}", d["n_gauges"],
+                             f"{tag}/{rel}"])
+            for t, v in d["heavy"].items():
+                rows.append([f"median gauge/map, >= {t}", r3(v["pardig_nrt"]), r3(v["pardig_lr"]),
+                             "", "", v["n_gauge_hours"], f"{tag}/{rel}"])
+            rows.append(["JJAS mean bias (map/gauge)", r3(d["mean_bias"]["pardig_nrt"]),
+                         r3(d["mean_bias"]["pardig_lr"]), "", "", d["n_gauges"], f"{tag}/{rel}"])
+    return header, rows
+
+
+TABLES = {"lr_vs_nrt": lr_vs_nrt, "alignment": alignment, "case_seoul": case_seoul, "detection": detection, "ceiling": ceiling,
           "diurnal": diurnal, "heavy": heavy, "river": river, "fss": fss, "latency": latency, "failures": failures,
           "asos_check": asos_check, "qc": qc, "era5_shift": era5_shift, "monthly_bias": monthly_bias,
           "qq": qq, "river_paired": river_paired, "river_setup": river_setup, "delay": delay}  # name -> function; name is the TSV and AUTO key

@@ -3,7 +3,7 @@
 - skill: research-post
 - rounds: P E D R
 - cycle: initial
-- post-branch: <blog branch, written before the branch is created>
+- post-branch: post/korea-rain-maps (worktree ~/project/bzantium.github.io-korea-rain-maps, from origin/main; local only)
 - github: <owner/name of the companion repo, once pushed>
 
 - [x] plan-review: Phase 1 plan review | evidence: docs/reviews/P1/

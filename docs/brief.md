@@ -10,10 +10,11 @@
 - **Reader:** developers and data people in or around Korea who need rainfall data (hydrology,
   mobility, insurance, agriculture, disaster apps) and have heard of Google's new open AI weather
   datasets but not used them; they know what a rain map is, not what CSI is.
-- **Promise (to be confirmed by E1-E3):** among the free global rain maps (satellite, AI,
-  reanalysis), Google DeepMind's PARDIG sees Korean hourly rain best at the intensities that
-  matter, including the years it was not trained on, tells you a mid-sized river is about to rise
-  with hours to spare even after its publishing delay, and three tips (neighbourhood max, KST
+- **Promise (E1-E3 round 1; river clause changed by the owner 2026-12-18):** among the free
+  global rain maps (satellite, AI, reanalysis), Google DeepMind's PARDIG sees Korean hourly rain
+  best at the intensities that matter, including the years it was not trained on; for a river
+  rise, PARDIG and IMERG Early see it equally, PARDIG is published about an hour later, and
+  real-time gauges lead by 6-7 h; and three tips (neighbourhood max, KST
   hours, the right PARDIG for your period) get the most out of it. Inside Korea, KMA radar is the
   fine-grained live map; one line says so and says what PARDIG adds (global, gap-free, 15-min,
   history to 2016 and LR to 1999, one open bucket, CC BY).
@@ -65,6 +66,13 @@
   because the material is the same task (hourly rain at the same gauges) done by four products,
   and the reader leaves with "use this one, this way". Tone is the showcase tone of the Seoul NB3
   post: upbeat, tips not critique, caveats short; verification lives in the repo.
+- **Flow (Phase 3, 2026-12-18):** T3, SCQA then the pyramid: the situation (free global rain
+  maps, the landslide post's swap), the complication (no one has checked PARDIG against Korean
+  gauges), the question, the answer, then supporting sections that don't overlap (sees the rain,
+  how hard, the river, which to use). Fits a comparison; the last three published posts used
+  T7/T1 (Lyria), investigation (rotation) and T2 (int4 kernel), the landslide post T3 with S3.
+- **Summary form:** S6, decision rule (if you need ... use ... because ...), early in the post:
+  the reader's question is "which map", and no recent post used S6 (S7, none, S5; landslide S3).
 - **Hypotheses:**
   - H1: PARDIG NRT has a higher CSI than IMERG Final, IMERG Early and ERA5 at 1 and 10 mm/h, on
     the held-out years 2024-2025 and on 2021-2023 (false if IMERG Final's CSI is equal or higher
@@ -76,11 +84,18 @@
     and AI products, or if PARDIG's raw ratio falls outside 1.5-4 (the "2-3.5x" figure has no
     published source; this measures it).
   - H3: IMERG and ERA5 misplace the diurnal peak by >= 2 h; PARDIG within 1 h (repo).
+    **Round 1 outcome: inconclusive** (phase CIs span about 12 h); at most one repo sentence.
   - H4: on basins whose stage crosses its 관심 level more than about 6 h after the basin rain
     trigger (pre-registered grid 10/20/30 mm per 3 h), PARDIG's lead after its publishing delay
     is above zero and not shorter than IMERG Early's; on small urban streams only real-time gauges
     lead. False if PARDIG's median lead after latency is <= 0 h on those basins, or if PARDIG
     minus IMERG Early lead has a CI entirely below zero.
+    **Round 1 outcome: false as registered** (slow basins, PARDIG minus Early after delay -2.2 h,
+    CI [-3.8, -1.2] in the frozen run); with frequency-matched triggers on 2024-2025 the two maps
+    see a rise equally (before delay 0.0 h, CI [-1.5, 1.0]; after delay -1.0 h, CI [-2.4, 0.9],
+    PARDIG's later publishing). Gauges warn 5.75 h ahead after delay (6.0 h before), so the
+    "6-7 h" of the owner's wording measures as about 6 h on this sample. The owner replaced the
+    river clause of the promise (2026-12-18, below). E3 frozen 2026-12-18.
   - H5: PARDIG NRT's newest frame is about as fresh as IMERG Early's (paired samples, median
     difference with range); ERA5 runs days to months behind and IMERG Final V07 half-hourly
     stops at 2025-09-30 on GES DISC today.
@@ -92,11 +107,13 @@
   | explainer | Four rain maps, one ruler | what each map is made of (PARDIG NRT from SatWeave + HRES, IMERG, ERA5), 600 gauges, one-line matching rule | 400 |
   | comparison 1 | Does it see the rain? | CSI by intensity, headline figure; ceiling sentence | 500 |
   | comparison 2 | How hard is it raining? | heavy-rain underestimation, Seoul 2022-08-08 map with gauges; the fix that helps | 500 |
-  | applied | Watching the river rise | lead time after latency, by basin size | 600 |
+  | applied | Watching the river rise | PARDIG and IMERG Early see a rise equally, PARDIG an hour later, gauges 6-7 h ahead (review E2-12) | 350 |
   | guide | When to use which | latency table, three tips, code to read one station in 0.5 s | 400 |
   | close | What's next, Further reading | WeatherNext 3 trained on PARDIG as the next step; links | 200 |
 
-- **One post or a series:** one post, with a merge fallback (owner, 2026-12-18). Decided after
+- **One post or a series:** **separate post, decided by the owner 2026-12-18** (not merged with
+  the landslide post). The criterion that was used to propose it (one post, with a merge fallback,
+  owner, 2026-12-18), kept for the record. Decided after
   Phase 2 round 1, on the Han-basin first pass (keyless WAMIS gauges and stage, expected about a
   day after Gate A, before 2026-12-21) and confirmed with the KMA nationwide pull if the key has
   arrived:
@@ -116,7 +133,7 @@
   1. "How Well Does Google's AI Rain Map See Korean Rain?" (question; recommended)
   2. "600 Korean Rain Gauges Check Google DeepMind's PARDIG" (claim)
   3. "Free AI Rain Maps, Checked Hour by Hour Against Korea's Gauges" (finding)
-  4. "Which Free Rain Map Sees the Han River Rising?" (applied)
+  4. (dropped 2026-12-18: the river result no longer favours one map) "Which Free Rain Map Sees the Han River Rising?"
 - **Cover idea:** no words. The relation: a fine-grained rain map seen from above meeting the
   ground truth at points. Three pictures: (a) a pixel rain field over the Korean peninsula with
   tiny gauge cylinders standing in it, some full, some empty; (b) a river staff gauge whose water
@@ -131,6 +148,10 @@
   warning system.
 - **Companion repo:** `korea-rain-maps` (approved at Gate A; local, not pushed; GitHub private
   waits for the owner).
+- **Target date (owner, 2026-12-18):** 2026-12-28 09:00 KST (`_posts/2026-12-28-<slug>.md`,
+  `date: 2026-12-28 09:00:00 +0900`, images under `img/posts/20261228/`). The landslide post goes
+  out 2026-12-25 09:00 KST and can be linked as the earlier post. Gate B well before then (the
+  owner merges); the companion repo must be public by publish time (owner's call at Gate B).
 - **Published:** not yet; **Announced:** not yet
 - **Going public:** not yet
 
@@ -172,6 +193,30 @@ Full table in `results/probe/access.md` (probes in `results/probe/access/`).
   (`gs://weatherbench2/datasets/fgn/2022-1440x721.zarr`, CC BY) vs KMA KIM/LDAPS vs ECMWF ENS at
   1-3 days against gauges, upbeat about the Google model and never disparaging KMA. If not,
   skip and note it in notes.md. WeatherNext 3 (pending access) could extend it to 2024-2025.
+  **Outcome:** proposed with costs (notes.md); the owner parked it as a future separate post
+  (2026-12-18), so it is not in this post.
 - **Key:** arrives as `KMA_APIHUB_KEY` in ~/.secrets (mode 600, sourced by ~/.zshrc); read only by eval of that one export line,
   never printed. Phase 2 starts now with the keyless parts (WAMIS Han basin, PARDIG, IMERG,
   ERA5), E0 first.
+
+## Owner decisions after Phase 2 round 1 (2026-12-18, about 14:50 KST, via the coordinator)
+
+Recorded verbatim:
+
+1. "Separate post (not merged with the landslide post). River promise becomes: "PARDIG and IMERG
+   Early see a river rise equally; PARDIG is published about an hour later; real-time gauges lead
+   by 6-7 h." Update brief, plan and every state file that states the old promise, then reread
+   them together for contradictions."
+2. "Forecast comparison: not in this post; park it in docs/notes.md as a future separate post
+   (WeatherNext 3 could extend it to 2024-2025)."
+3. "Stop the WAMIS rain-gauge part now: kill the WAMIS loop after (or instead of) the remaining
+   gauge months, but still finish the 2022 river-stage months E3 needs (run just those); then
+   rerun and freeze E3."
+4. "Then continue per the research-post skill: Phase 3 draft (blog-post skill, brief as
+   guideline, cover per the brief's idea and the blog's cover rules; three candidates on one
+   contact sheet; the owner prefers concrete, detailed covers over abstract flat posters), draft
+   review rounds, fresh-reader cover loop, then Phase 4 up to Gate B. Don't push, publish or merge
+   anything."
+
+Done: WAMIS loop stopped at 14:51 KST (held-out gauge step at 105 of 255 stations); only the
+2022-06/07/09 stage months for the 40 stage stations were then pulled.

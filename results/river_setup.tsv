@@ -1,7 +1,7 @@
 item	value	source
 stations scored	32	cpu-2026-12-18/e3_river.json
 stations dropped	1016606 (small): stage present 0.33 < 0.5; 1003667 (small): stage present 0.33 < 0.5; 1007608 (small): stage present 0.33 < 0.5; 1022661 (small): stage present 0.33 < 0.5; 1018653 (small): stage present 0.33 < 0.5; 1022620 (small): stage present 0.33 < 0.5; 1012639 (medium): stage present 0.33 < 0.5; 1002691 (medium): stage present 0.33 < 0.5	cpu-2026-12-18/e3_river.json
-slow stations (H4 population)	1001658, 1002680, 1003605, 1006680, 1007615, 1011695, 1012640, 1013655	cpu-2026-12-18/e3_river.json
+slow stations (H4 population)	1001658, 1002680, 1003605, 1006670, 1006680, 1007615, 1011695, 1013655, 1016670, 1018650	cpu-2026-12-18/e3_river.json
 delay source	e4b server timestamps	cpu-2026-12-18/e3_river.json
 delay pardig_nrt median (p10-p90), h	5.421 (3.006-7.217)	cpu-2026-12-18/e3_river.json
 delay imerg_early median (p10-p90), h	4.383 (4.35-4.417)	cpu-2026-12-18/e3_river.json

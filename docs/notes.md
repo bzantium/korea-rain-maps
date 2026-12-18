@@ -33,7 +33,16 @@ Interesting questions that don't serve this post's promise. One entry each:
   public store holds only the deterministic rate.
 - **Why parked:** not published, nothing to measure.
 
-## Proposal (not run): a 2022 forecast section, 1-3 days ahead, against KMA gauges
+### A 2022 forecast comparison, 1-3 days ahead, against KMA gauges (future separate post)
+
+- **Seen so far:** WeatherNext 2, IFS ENS, KMA UM LDAPS and global, and 단기예보 all exist for
+  2022; KIM does not. The full proposal with costs follows below.
+- **Next experiment:** the cheap pass (ensemble means, 24-h totals, ASOS sites), then members.
+- **Why parked:** the owner decided (2026-12-18) it is not part of this post; a forecast is a
+  different promise.
+- **Own post?** Yes, a future separate post; WeatherNext 3 could extend it to 2024-2025.
+
+#### Proposal (not run): a 2022 forecast section, 1-3 days ahead, against KMA gauges
 
 Owner's Gate A addition. Checked 2026-12-18 with the KMA key (`results/probe/kma_access.md`)
 and WeatherBench 2 metadata (chunk sizes read with `fs.info`, no data pulled). Nothing here is
@@ -73,6 +82,7 @@ run until the owner says so.
   A cheaper first pass (means only, 24-h totals, 00 UTC, leads 1-3 days, UM and 단기예보 at the
   96 ASOS sites) is about 4-5 h and 12,000 calls. The member downloads are the bulk: streamed and
   cropped per chunk, they need about 300 MB RAM per member chunk, not disk.
+- **Decision (owner, 2026-12-18):** parked as a future separate post (see the entry above).
 - **Fit with the cap:** the 30 h cap has room for the cheap pass after round 2, not for the full
   version with round 2 too; the full version needs a cap raise. It also changes the promise (a
   forecast is "rain that has not fallen yet"), so it is either a short "next" section or its own

@@ -156,3 +156,33 @@
   early?). Then round 2 (exp-review-2) only for what the answers need: E3 rerun with the 2022
   stage months (frozen otherwise), E4 sampler to 7 days as a cross-check of E4b. Then Phase 3
   draft, river section 300-400 words.
+
+## 2026-12-18 afternoon: owner decisions, E3 frozen, E7, Phase 3 draft
+
+- **Owner decisions** (verbatim in brief "Owner decisions"): separate post; river clause replaced;
+  forecast comparison parked as its own post (notes.md); WAMIS gauge step stopped. Brief, plan,
+  notes, ledger (E2-1, E2-10, E2-12) updated and reread together: the old river promise ("with
+  hours to spare even after its publishing delay") no longer appears; H4 kept as registered with
+  its outcome; the dropped title candidate 4 is marked. Schedule (owner): post 2026-12-28 09:00
+  KST, landslide post 2026-12-25; target date in the brief.
+- **WAMIS:** loop killed 14:51 KST (held-out gauge step at 105/255). Stage-only pull of 2022-06,
+  -07, -09 for the 40 stations: 11.7 min. The 8 dropped stations have no stage before 2025 (the
+  API answers "no data"), so 32 stations stay.
+- **E3 rerun and frozen** (same code, run tag cpu-2026-12-18): slow class now 10 stations. Post
+  reading, matched slow X = 10 (18 events): before delay gauges 6.0 h, PARDIG 5.5 h, IMERG Early
+  6.0 h, PARDIG minus Early 0.0 h [-1.5, 1.0]; after delay 5.75 / 0.8 / 0.8 h, PARDIG minus Early
+  -0.95 h [-2.4, 0.9] (its later publishing). All-years slow paired after delay -2.2 h
+  [-3.8, -1.2]. The owner's "gauges lead by 6-7 h" measures as about 6 h on the held-out sample;
+  the post says "about 6 h" (Gate B note).
+- **E7 (new, ran):** PARDIG LR pulled for 2021-2023 (6 min). On the overlap, LR minus NRT CSI
+  -0.024 at 1 mm/h [-0.031, -0.018], +0.004 at 10 mm/h [-0.017, 0.023]. Serves the third tip.
+- **E0c (new):** the Seoul hour's fields for the post's map figure (74 gauges in the box).
+- **Phase 3:** blog worktree `post/korea-rain-maps` from origin/main (local only, no upstream).
+  Draft `_posts/2026-12-28-korea-rain-maps.md`, flow T3 with summary S6 (brief). Figures
+  csi_by_intensity, seoul_map, heavy_ratio (light and dark). Code block run as written: 350,657
+  frames in 2.1 s, 24.1 mm/h at the Dongjak cell for the hour ending 21:00. Cover candidates A
+  (isometric cells and gauge tubes, paper), B (3x3 glass cells, mint), C (staff gauge, blueprint)
+  on docs/figures/covers.png; A in the draft. Jekyll build OK, no horizontal scroll at 390 px.
+- **Compute:** + stage pull 0.2 h, LR pull 0.1 h, E3/E7/E0c 0.2 h: about 15.9 h of 30 h (the
+  WAMIS loop stopped early, so the earlier 18 h estimate did not happen).
+- **Next:** draft review D3, then the cover loop (F readers), Phase 4.

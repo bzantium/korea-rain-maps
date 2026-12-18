@@ -1,0 +1,10 @@
+threshold_mmh	pardig_nrt_csi	pardig_lr_csi	lr_minus_nrt	ci	n_stations	source
+0.1	0.582	0.558	-0.024	-0.029 to -0.018	651	cpu-2026-12-18/e7_lr_vs_nrt.json
+1.0	0.552	0.528	-0.024	-0.031 to -0.018	651	cpu-2026-12-18/e7_lr_vs_nrt.json
+4.0	0.418	0.408	-0.01	-0.024 to 0.003	651	cpu-2026-12-18/e7_lr_vs_nrt.json
+10.0	0.207	0.21	0.004	-0.017 to 0.023	651	cpu-2026-12-18/e7_lr_vs_nrt.json
+20.0	0.111	0.1	-0.011	-0.031 to 0.007	651	cpu-2026-12-18/e7_lr_vs_nrt.json
+30.0	0.08	0.055	-0.025	-0.04 to -0.012	651	cpu-2026-12-18/e7_lr_vs_nrt.json
+median gauge/map, >= 10	2.584	2.638			44483	cpu-2026-12-18/e7_lr_vs_nrt.json
+median gauge/map, >= 30	3.197	3.479			3554	cpu-2026-12-18/e7_lr_vs_nrt.json
+JJAS mean bias (map/gauge)	0.754	0.789			651	cpu-2026-12-18/e7_lr_vs_nrt.json
