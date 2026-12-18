@@ -314,10 +314,12 @@ Unconditional Q-Q of hourly values on the common sample (mm/h):
 
 **Frozen** (owner decision 2026-12-18): final run after the 2022 stage months; no further runs.
 The 8 dropped stations have no WAMIS stage before 2025 (checked: the API answers "no data").
-Post reading (matched, slow, X = 10, 18 events on 10 stations): before delay the gauges, PARDIG
-and IMERG Early alarm a median 6.0, 5.5 and 6.0 h ahead and PARDIG minus Early is 0.0 h
-[-1.5, 1.0]; after delay 5.75, 0.775 and 0.8 h, PARDIG minus Early -0.95 h [-2.4, 0.9], which
-is PARDIG's later publishing (E4b: +1.05 h for the same hour).
+Post reading (review D3-1; matched, small+medium, X = 10, 2024-2025): 70 rises (gauges 66).
+Before delay the gauges, PARDIG and IMERG Early alarm a median 4.0, 5.0 and 5.0 h ahead; hit
+rates 0.894, 0.871, 0.729; PARDIG minus Early 0.0 h [-1, 1] on the 49 rises where both fired.
+After delay 3.75, 0.50 and 0.65 h; share of rises still warned 0.727, 0.457, 0.442; PARDIG minus
+Early -0.95 h [-1.96, 0.18] (its later publishing, E4b +1.05 h). The `slow` class is kept for
+reference only: it is selected on the gauges' own lead (circular for the gauge contender).
 
 Events: a station's stage first reaching its 관심 level after 24 h below it, scored only where
 every map has data for the event's 24 h; the gauge contender only where its basin has KMA gauges

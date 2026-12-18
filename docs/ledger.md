@@ -38,3 +38,13 @@
 | D3-12 | draft | text | low | body | river section over budget; self-check line | yes | trimmed | done |
 | D3-13 | draft | text | low | body | two role headings | yes | renamed | done |
 | D3-14 | draft | code | low | body | closing link lacks #reproduce | yes | fixed | done |
+| D4-1 | draft | text | medium | body | heavy-cells sentence overstated (map-picked 0.72x, FAR 0.49) | yes | rewritten with the 3x3 share of the gap and 'reads heavy rain light' | done |
+| D4-2 | draft | text | medium | body | 3x3 maximum adds false alarms at 10-30 mm/h too | yes | caveat in text and table | done |
+| D4-3 | draft | text | medium | body | river: hit rates and share warned after delay hidden | yes | added | done |
+| D4-4 | draft | text | medium | repo | results.md post reading named the slow class | yes | rewritten | done |
+| D4-5 | draft | text | medium | body | PARDIG totals about 25% low, unsaid | yes | summary row and one sentence | done |
+| D4-6 | draft | text | medium | body | brief wording 'river clause' in prose | yes | cut | done |
+| D4-7 | draft | text | medium | body | CSI paragraph number list | yes | point first | done |
+| D4-8 | draft | figure | medium | body | cover A draws the shortfall, not the promise | yes | cover loop and Gate B | open (cover loop) |
+| D4-9 | draft | text | low | body | four maps not named | yes | named | done |
+| D4-10 | draft | text | low | body | ending leans to slogan | yes | plain | done |
