@@ -29,7 +29,8 @@ Every number, with the run it came from, is in [docs/results.md](docs/results.md
 
 ## Reproduce
 
-A CPU machine with about 3 GB of free memory and 10 GB of disk; no accelerator. Raw data is not
+A CPU machine with about 3 GB of free memory and 10 GB of disk; no accelerator. To cap memory,
+set `HEAVY` to a wrapper (for example a cgroup or `systemd-run --user --scope -p MemoryMax=3G`). Raw data is not
 in the repo (licences and size); the pulls cache it under `.cache/` and are resumable.
 
 ```bash
@@ -78,7 +79,7 @@ See [docs/known_issues.md](docs/known_issues.md).
 ## Development
 
 ```bash
-uv run python -m pytest -n 2 tests/              # CPU tests: metrics, QC rule, pipeline on toy data
+uv run python -m pytest -q tests/                # CPU tests: metrics, QC rule, pipeline on toy data
 bash scripts/check_secrets.sh                    # no keys or URLs with keys in tracked files
 ```
 

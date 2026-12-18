@@ -13,7 +13,7 @@ from `results/*.tsv`. The text around them is written by hand. Provenance of eve
   `analysis/kma_gauges.py`. Tipping-bucket stations (0.5 mm steps) are left out of the 0.1 mm/h
   threshold. A station enters a split if it has a value for at least 90% of its hours. The ASOS
   rows match ASOS `kma_sfctm3` exactly (E0b). Source: 기상청 (KOGL type 1); raw files are not
-  committed. The keyless WAMIS Han-basin gauges (KMA, Ministry, K-water) were the planned
+  committed, except the one hour of KMA gauge values behind the Seoul figure (E0c, 74 gauges). The keyless WAMIS Han-basin gauges (KMA, Ministry, K-water) were the planned
   fallback while the key was pending; no result here uses them (parked, `docs/notes.md`).
 - **Maps:** PARDIG NRT (Google DeepMind, `gs://pardig_1`, 15-min, 0.1 deg), IMERG V07 Early and
   Final half-hourly (NASA GES DISC), ERA5 hourly `tp` (Google's ARCO copy, 0.25 deg). Each is read
@@ -22,6 +22,12 @@ from `results/*.tsv`. The text around them is written by hand. Provenance of eve
   JJAS 2022, and JJAS 2021-2023 (PARDIG and ERA5 only in round 1: IMERG was pulled for 2022 and
   2024-2025).
 - **Uncertainty:** 1,000 day-block bootstrap resamples for every PARDIG-minus-other difference.
+- **Provenance (review R5):** every raw file in `cpu-2026-12-18` carries a `-dirty` git SHA. On
+  2026-12-18 E0, E0b, E0c, E1, E2, E2b, E3, E6 and E7 were rerun from a clean `git archive HEAD`
+  copy against the same cached data and matched the committed raws bit for bit (only `_meta`
+  differs); E4b reads live server timestamps and cannot be rerun. E0c, E2b and E7 were run by
+  hand, not through `run_all.sh` (no RUN_TAG in `_meta.env`, no log). E3 was rerun at 15:01 after
+  the 2022 stage months were added and replaced the 14:39 file (kept in git history, 66dde5b).
 
 ## E0. Do all clocks line up?
 
@@ -191,6 +197,8 @@ later, so the ranking cannot hinge on that:
 The argmax of a flat, two-peaked mean profile flips between splits, so the phase is the peak hour
 of the first 24-h harmonic, with a day-bootstrap CI of its difference from the gauges, plus the
 correlation of each 24-h profile with the gauges'. `argmax_hour_kst` is kept for reference only.
+The post's "totals" statements read `mean_mmh` on held-out JJAS 2024-2025: PARDIG NRT's mean
+hourly rain is 0.73 of the gauges' (0.216 against 0.294 mm/h), IMERG Final's 1.08 (0.318).
 
 <!-- AUTO:diurnal -->
 | split | source_name | harmonic1_peak_hour_kst | phase_minus_gauges_h | phase_ci | profile_corr | argmax_hour_kst | mean_mmh | source |
@@ -325,7 +333,8 @@ Events: a station's stage first reaching its 관심 level after 24 h below it, s
 every map has data for the event's 24 h; the gauge contender only where its basin has KMA gauges
 (its own `n_events`). Lead = hours from the first 3-h basin total >= X to the crossing; after
 delay subtracts the source's publishing delay, drawn per event from E4b's per-hour delays (gauges
-a fixed 0.25 h); `after_delay_p90_to_p10` uses the delay's 90th and 10th percentiles. Sets: `all`
+a fixed 0.25 h); `after_delay_p90_to_p10` is the median lead minus the delay's 90th and 10th percentiles, a
+rough range that need not bracket `lead_after_delay_h` (that one is a median of per-event draws). Sets: `all`
 (JJAS 2022 and 2024-2025; frozen 2026-12-18 after the 2022 June, July and September stage months were pulled), `heldout` (2024-2025 events), `matched` (2024-2025
 events with each map's X matched in frequency to the gauges' on 2022 hours). The `slow` class is
 H4's population: small or medium stations whose median gauge lead at X = 10 is above 6 h.

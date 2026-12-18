@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Every KMA API Hub pull, in order, with a retry loop. Cached and resumable: rerun after any stop.
-# Run it through ~/.local/bin/heavy. The key is read from ~/.secrets by eval of its one export
-# line and never printed. Exit 75 from pull/kma.py means today's call budget (19,000) is spent:
+# The key comes from KMA_APIHUB_KEY, or from ~/.secrets by eval of its one export line; it is
+# never printed. Exit 75 from pull/kma.py means today's call budget (19,000) is spent:
 # wait for the next KST day. Any other failure retries in 10 minutes.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-eval "$(grep -E '^export KMA_APIHUB_KEY=' ~/.secrets)"
+if [ -z "${KMA_APIHUB_KEY:-}" ] && [ -f ~/.secrets ]; then eval "$(grep -E '^export KMA_APIHUB_KEY=' ~/.secrets)"; fi
 until uv run python pull/kma.py all; do
   rc=$?
   if [ "$rc" -eq 75 ]; then

@@ -62,3 +62,18 @@ def test_kma_qc_rule(tmp_path, monkeypatch):
     assert stn.tolist() == [1, 2, 3, 4, 5]
     assert ok[0].tolist() == [1, 0, 2, 3, 4]
     assert rn[0, 0] == 1.5 and rn[23, 0] == 0.5      # 00:00 of the next day is hour-end 24
+
+
+def test_summary_survives_failed_runs(tmp_path, monkeypatch):
+    """A crashed experiment (harness.failed) must reach failures.tsv and not break other tables."""
+    import json
+    raw = tmp_path / "raw" / "toy"
+    raw.mkdir(parents=True)
+    for name in ("e0b_asos_check_crash", "e4_latency_crash", "e3_river_crash"):
+        (raw / f"{name}.json").write_text(json.dumps({"failed": True, "error": "boom", "_meta": {}}))
+    monkeypatch.setattr(summary, "RES", str(tmp_path))
+    doc = tmp_path / "results.md"
+    doc.write_text("x\n")
+    monkeypatch.setattr(summary, "DOC", str(doc))
+    summary.main([str(raw)])
+    assert (tmp_path / "failures.tsv").read_text().count("boom") + (tmp_path / "failures.tsv").read_text().count("crash") >= 3

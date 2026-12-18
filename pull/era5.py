@@ -9,7 +9,7 @@ and the byte-range path is checked against a real netCDF reader on one day per y
 
 tp at UTC time t is the total over the hour ENDING at t. Cached per UTC day as
 .cache/era5/YYYYMMDD.npy, shape (24 UTC hour-ends 00..23, 24 lat N->S 38.75..33.0, 18 lon
-125.5..129.75), mm. Run through ~/.local/bin/heavy (the yearly check streams a 50 MB file).
+125.5..129.75), mm. Needs about 3 GB of memory (the yearly check streams a 50 MB file).
 
 Usage: python pull/era5.py [--years 2021,...] [--threads 16]
 """

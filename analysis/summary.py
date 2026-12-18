@@ -239,7 +239,7 @@ def fss(dirs):
 def latency(dirs):
     header = ["checked_utc", "pardig_age_h", "imerg_early_age_h", "source"]
     rows = [[d["checked_utc"], d["pardig_age_h"], d["imerg_early_age_h"], f"{t}/{r}"]
-            for t, r, d in runs(dirs) if r.startswith("e4_")]
+            for t, r, d in runs(dirs) if r.startswith("e4_") and not d.get("failed")]
     return header, sorted(rows)
 
 
@@ -251,7 +251,7 @@ def failures(dirs):
 def asos_check(dirs):
     header = ["n_pairs", "n_stations", "share_equal_0p05", "corr", "max_abs_diff", "sum_ratio", "source"]
     rows = [[d["n_pairs"], d["n_stations"], round(d["share_equal_0p05"], 5), r3(d["corr"]), r3(d["max_abs_diff"]),
-             r3(d["sum_ratio_awsh_over_sfctm3"]), f"{t}/{r}"] for t, r, d in runs(dirs) if r.startswith("e0b_")]
+             r3(d["sum_ratio_awsh_over_sfctm3"]), f"{t}/{r}"] for t, r, d in runs(dirs) if r.startswith("e0b_") and not d.get("failed")]
     return header, rows
 
 

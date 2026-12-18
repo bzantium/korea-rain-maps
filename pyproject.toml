@@ -1,7 +1,7 @@
 [project]
 name = "korea-rain-maps"
 version = "0.1.0"
-description = "ONE LINE: what was measured, on what"
+description = "PARDIG, IMERG and ERA5 hourly rain maps scored against KMA rain gauges and Han River stage, JJAS 2021-2025"
 requires-python = ">=3.12"
 # What analysis/ needs on a laptop. The workloads in bench/ may need more (a framework, an
 # accelerator image); say where they run in the README's Reproduce (or docs/guide.md), not here.

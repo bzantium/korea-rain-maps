@@ -15,7 +15,8 @@ import plotkit as pk
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIG = os.path.join(ROOT, "docs", "figures")
-RUN = os.path.join(ROOT, "results", "raw", "cpu-2026-12-18")
+# The post's run; set RUN_TAG to draw the Seoul map from another run (captions describe the post's run).
+RUN = os.path.join(ROOT, "results", "raw", os.environ.get("RUN_TAG", "cpu-2026-12-18"))
 NAMES = {"pardig_nrt": "PARDIG NRT", "imerg_final": "IMERG Final", "imerg_early": "IMERG Early",
          "era5": "ERA5", "gauges": "Rain gauges", "pardig_lr": "PARDIG LR"}
 HELD = "heldout_2024_2025"
