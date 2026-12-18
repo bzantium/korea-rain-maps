@@ -24,3 +24,17 @@
 | E2-11 | experiments | scope | low | repo | optional IMERG 2021/2023 pull still open in the journal | yes | closed in plan.md | done |
 | E2-12 | experiments | scope | medium | body | river section 600 words for a hypothesis false as registered | yes | freeze E3 after 2022 stage months; 300-400 words; with the owner's answer on E2-1 | done (owner 2026-12-18; E3 frozen after the 2022 stage months; river section about 400 words in the draft) |
 | E2-13 | experiments | scope | low | repo | E2t quantile mapping feeds no tip | unverified | closed; the 3x3 max in E2 is the tip's number | done |
+| D3-1 | draft | text | high | body | river numbers from the slow class, selected on the gauges' own lead (circular); table and paired line disagreed | yes | post uses matched small+medium (unselected): maps 5 h, gauges 4 h before delay; 3.8/0.7/0.5 h after; gauges 'about 4 h' goes to the owner (promise said 6-7 h) | done (owner question at Gate B) |
+| D3-2 | draft | experiment | medium | body | 3x3 maximum called a fix with no cost; heavy ratio gauge-picked only | yes | E2b ran: CSI +0.07 at 10 mm/h, -0.09 at 1 mm/h; heavy-rain habit only; map-picked sentence | done |
+| D3-3 | draft | text | medium | repo | delays off-season, backlog excluded, '4-5 h' understates PARDIG | yes | off-season clause in the post; 'about five hours later' | done |
+| D3-4 | draft | text | medium | body | small urban streams claim unsupported | yes | cut | done |
+| D3-5 | draft | text | medium | body | LR tip for 1999-2015 checked only on 2021-2023; weaker at 30 mm/h | yes | tip scoped; pre-2016 check parked | done |
+| D3-6 | draft | scope | medium | body | 'same skill on every river on Earth' overreaches | yes | cut | done |
+| D3-7 | draft | text | medium | body | CSI and ratios before definitions; map has no landmarks | partly | plain-word description and table; landmarks left (no outline data) | done (landmarks: low, Gate B) |
+| D3-8 | draft | text | medium | body | downpour and river sections read as critique | yes | tip-first section and heading; river facts stated plainly | done |
+| D3-9 | draft | text | medium | body | number lists and verification in the story | yes | one how-it-was-measured note; FSS, monthly bias, 2021-2023 check to the repo | done |
+| D3-10 | draft | figure | medium | body | cover A has no single difference; alt says Seoul | yes | A redrawn with one tube; alt rewritten | done |
+| D3-11 | draft | scope | medium | repo | E4 sampler still scheduled | yes | stopped; E4 closed | done |
+| D3-12 | draft | text | low | body | river section over budget; self-check line | yes | trimmed | done |
+| D3-13 | draft | text | low | body | two role headings | yes | renamed | done |
+| D3-14 | draft | code | low | body | closing link lacks #reproduce | yes | fixed | done |

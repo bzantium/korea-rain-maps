@@ -298,7 +298,23 @@ def lr_vs_nrt(dirs):
     return header, rows
 
 
-TABLES = {"lr_vs_nrt": lr_vs_nrt, "alignment": alignment, "case_seoul": case_seoul, "detection": detection, "ceiling": ceiling,
+def nbhd(dirs):
+    header = ["item", "threshold_mmh", "cell", "max3x3", "ci_max_minus_cell", "source"]
+    rows = []
+    for tag, rel, d in runs(dirs):
+        if rel.startswith("e2b_") and not d.get("failed"):
+            for t, v in d["thresholds"].items():
+                for m in ("csi", "pod", "far", "bias"):
+                    ci = v["max_minus_cell_csi_ci"]
+                    rows.append([f"PARDIG NRT {m}", float(t), r3(v["cell"][m]), r3(v["max3x3"][m]),
+                                 f"{r3(ci[0])} to {r3(ci[1])}" if m == "csi" else "", f"{tag}/{rel}"])
+            for t, v in d["ratios"].items():
+                for k in ("gauge_picked_median_gauge_over_map", "map_picked_median_gauge_over_map"):
+                    rows.append([k, float(t), r3(v["cell"][k]), r3(v["max3x3"][k]), "", f"{tag}/{rel}"])
+    return header, rows
+
+
+TABLES = {"nbhd": nbhd, "lr_vs_nrt": lr_vs_nrt, "alignment": alignment, "case_seoul": case_seoul, "detection": detection, "ceiling": ceiling,
           "diurnal": diurnal, "heavy": heavy, "river": river, "fss": fss, "latency": latency, "failures": failures,
           "asos_check": asos_check, "qc": qc, "era5_shift": era5_shift, "monthly_bias": monthly_bias,
           "qq": qq, "river_paired": river_paired, "river_setup": river_setup, "delay": delay}  # name -> function; name is the TSV and AUTO key

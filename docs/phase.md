@@ -9,8 +9,8 @@
 - [x] plan-review: Phase 1 plan review | evidence: docs/reviews/P1/
 - [x] gate-a: the owner approved brief, plan and cap | evidence: docs/brief.md approved 2026-12-18
 - [x] exp-review-1: Phase 2 round 1 ran and was reviewed | evidence: docs/reviews/E2/
-- [ ] exp-review-2 (optional): round 2 ran and was reviewed | evidence: docs/reviews/E<n>/
-- [ ] draft-review-1: Phase 3 draft written and reviewed, round 1 | evidence: docs/reviews/D<n>/
+- [-] exp-review-2 (optional): round 2 ran and was reviewed | evidence: skipped: owner decisions closed E2-1/E2-10/E2-12; only the frozen E3 rerun and E7 (a tip line) ran, both mechanical; the draft review D3 covers them
+- [x] draft-review-1: Phase 3 draft written and reviewed, round 1 | evidence: docs/reviews/D3/
 - [ ] draft-review-2 (optional): draft review, round 2 | evidence: docs/reviews/D<n>/
 - [ ] cover-loop: fresh readers on the rendered page, cover included | evidence: docs/reviews/F<n>/
 - [ ] repo-review: Phase 4 repo review, fix mode | evidence: docs/reviews/R<n>/

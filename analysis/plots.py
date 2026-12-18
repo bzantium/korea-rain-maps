@@ -123,8 +123,9 @@ FIGS = {
         "cell reaches 0.66 at 1 mm/h."),
     "seoul_map": (seoul_map,
         "Two maps of the Seoul area for the hour ending 21:00 KST on 2022-08-08, with KMA gauges "
-        "as circles on the same colour scale: gauges near Dongjak read up to 136.5 mm; PARDIG NRT's "
-        "wettest cell is 40 mm and sits on the same band, IMERG Final's is 15 mm."),
+        "as circles on the same colour scale: the wettest gauges, up to 136.5 mm at Dongjak, sit in "
+        "an east-west band; PARDIG NRT puts its heaviest cells (up to 40 mm) on that band, IMERG "
+        "Final peaks at 15 mm."),
     "heavy_ratio": (heavy_ratio,
         "Bars of the median gauge-to-map ratio in hours with at least 30 mm/h at a gauge, "
         "2024-2025: PARDIG NRT 3.1x, IMERG Final 4.7x, IMERG Early 7.1x, ERA5 19x; a perfect "

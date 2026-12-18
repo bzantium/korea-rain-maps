@@ -99,8 +99,10 @@ def candidate_a():
             ci, cj = int(gi), int(gj)
             base = max(mm[cj, ci], 0.3)                  # the tube stands on its cell's top
             x, y = _iso(gi, gj, base, x0, y0, c, k)
-            h = max(v - base, 0.0) * k
-            _tube(ax, x, y, h, 2.4 if hot else 1.1, HOT if hot else water, s.ink2, z + 0.05, s.ink2)
+            if hot:     # the one gauge drawn as a tube, at its real reading on the same scale
+                _tube(ax, x, y, max(v - base, 0.0) * k, 2.6, HOT, s.ink2, z + 0.05, s.ink2)
+            else:       # every other gauge as a cap on its cell, coloured by its own reading
+                ax.add_patch(Ellipse((x, y), 1.9, 0.8, facecolor=rc(v), edgecolor=s.ink2, lw=0.5, zorder=z + 0.05))
     return fig
 
 

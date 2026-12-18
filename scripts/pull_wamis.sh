@@ -11,8 +11,6 @@ py() { uv run python pull/wamis.py "$@"; }
 HELD=202406,202407,202408,202409,202506,202507,202508,202509
 py info wl
 WL=$(uv run python analysis/select_stage.py)
-py hourly wl --codes "$WL" --months 202208,$HELD
-py info rf
-py hourly rf --months 202208
-py hourly rf --months $HELD
-py hourly wl --codes "$WL" --months 202206,202207,202209
+py hourly wl --codes "$WL" --months 202206,202207,202208,202209,$HELD
+# The Han-basin rain gauges (py info rf; py hourly rf ...) were a fallback truth set while the KMA
+# key was pending; no result uses them (docs/notes.md, parked).

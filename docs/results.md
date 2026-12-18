@@ -262,6 +262,32 @@ one population. `n_product_hours` is the sample behind `ratio_on_product_hours`.
 | train_2022 | 30.0 | era5 | 15.585 | 12.043 | 9.446 | 16.148 | 12.478 | 1.104 | 6 | 1,258 | 349 | 1.294 | 1.043 to 1.753 | 1.262 | cpu-2026-12-18/e2_train_2022.json |
 <!-- /AUTO:heavy -->
 
+### E2b. What the 3x3 maximum costs (held-out, PARDIG NRT; review D3)
+
+The tip "read the wettest of the 3x3 cells" scored as detection and on both kinds of hours:
+gauge-picked (gauge >= X) and map-picked (map >= X) median gauge / map.
+
+<!-- AUTO:nbhd -->
+| item | threshold_mmh | cell | max3x3 | ci_max_minus_cell | source |
+|---|---:|---:|---:|---|---|
+| PARDIG NRT csi | 1.0 | 0.548 | 0.46 | -0.103 to -0.075 | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT pod | 1.0 | 0.697 | 0.832 |  | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT far | 1.0 | 0.28 | 0.493 |  | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT bias | 1.0 | 0.968 | 1.64 |  | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT csi | 10.0 | 0.21 | 0.278 | 0.056 to 0.077 | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT pod | 10.0 | 0.235 | 0.438 |  | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT far | 10.0 | 0.336 | 0.569 |  | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT bias | 10.0 | 0.354 | 1.018 |  | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT csi | 30.0 | 0.127 | 0.16 | 0.018 to 0.046 | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT pod | 30.0 | 0.144 | 0.288 |  | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT far | 30.0 | 0.485 | 0.736 |  | cpu-2026-12-18/e2b_nbhd.json |
+| PARDIG NRT bias | 30.0 | 0.279 | 1.093 |  | cpu-2026-12-18/e2b_nbhd.json |
+| gauge_picked_median_gauge_over_map | 10.0 | 2.658 | 1.786 |  | cpu-2026-12-18/e2b_nbhd.json |
+| map_picked_median_gauge_over_map | 10.0 | 0.945 | 0.484 |  | cpu-2026-12-18/e2b_nbhd.json |
+| gauge_picked_median_gauge_over_map | 30.0 | 3.115 | 2.045 |  | cpu-2026-12-18/e2b_nbhd.json |
+| map_picked_median_gauge_over_map | 30.0 | 0.722 | 0.399 |  | cpu-2026-12-18/e2b_nbhd.json |
+<!-- /AUTO:nbhd -->
+
 Unconditional Q-Q of hourly values on the common sample (mm/h):
 
 <!-- AUTO:qq -->

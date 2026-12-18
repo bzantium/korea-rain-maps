@@ -33,6 +33,15 @@ Interesting questions that don't serve this post's promise. One entry each:
   public store holds only the deterministic rate.
 - **Why parked:** not published, nothing to measure.
 
+### PARDIG LR before 2016
+
+- **Seen so far:** E7 scores LR only on 2021-2023 (within 0.03 of NRT at 1 mm/h, weaker at
+  30 mm/h). The post's tip points to LR for 1999-2015 untested (review D3-5).
+- **Next experiment:** KMA AWS for JJAS 2010-2015 (about 3,300 API calls a year; one day's
+  budget each) and LR for those years; LR against ERA5 there.
+- **Why parked:** a tip line, not the promise; the post says it was checked on the overlap only.
+- **Own post?** No; a repo check.
+
 ### A 2022 forecast comparison, 1-3 days ahead, against KMA gauges (future separate post)
 
 - **Seen so far:** WeatherNext 2, IFS ENS, KMA UM LDAPS and global, and 단기예보 all exist for

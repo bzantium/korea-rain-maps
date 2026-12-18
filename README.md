@@ -1,45 +1,104 @@
-# TITLE: WHAT, ON WHAT
+# Korea's free rain maps against 639 KMA rain gauges: PARDIG, IMERG and ERA5
 
-TWO OR THREE SENTENCES: what was done, the headline result in plain words, and the post
-("The story is in [the blog post](https://bzantium.github.io/posts/korea-rain-maps/)."). What this repo is not,
-if a reader might expect a library.
+Google DeepMind's AI rain map PARDIG, NASA's IMERG (Early and Final) and ECMWF's ERA5, read at
+every KMA rain gauge for every summer hour (June to September) and scored against what the gauge
+caught, plus a test on Han River flood-gauge rises with each map's real publishing delay. In
+2024-2025, years PARDIG did not train on, PARDIG catches the most rain hours at every intensity
+and loses the least rain in a downpour. The story is in
+[the blog post](https://bzantium.github.io/posts/korea-rain-maps/). This is the analysis behind
+it, not a library.
 
 ## Results at a glance
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/figures/example-dark.png"><img alt="ONE SENTENCE WITH THE KEY NUMBERS." src="docs/figures/example.png"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/figures/csi_by_intensity-dark.png"><img alt="Lines of CSI against rain intensity at 639 KMA gauges in 2024-2025: PARDIG NRT is highest at every intensity (0.55 at 1 mm/h, 0.21 at 10 mm/h, 0.13 at 30 mm/h), IMERG Final next (0.38, 0.16, 0.02), then IMERG Early and ERA5; one gauge predicting another in the same cell reaches 0.66 at 1 mm/h." src="docs/figures/csi_by_intensity.png"></picture>
 
-WHAT IS PLOTTED, ON WHAT HARDWARE.
+Critical success index (hits over hits, misses and false alarms) for "at least X mm in the hour"
+at 639 KMA gauges, June-September 2024-2025, each map read in the cell that holds the gauge.
 
-| CASE | METRIC | ... |
-|---|---:|---:|
+| map | CSI at 1 mm/h | CSI at 10 mm/h | CSI at 30 mm/h | gauge / map at 30 mm/h+ |
+|---|---:|---:|---:|---:|
+| PARDIG NRT | **0.548** | **0.210** | **0.127** | **3.1x** |
+| IMERG Final | 0.384 | 0.160 | 0.018 | 4.7x |
+| IMERG Early | 0.326 | 0.101 | 0.008 | 7.1x |
+| ERA5 | 0.347 | 0.052 | 0.001 | 19.0x |
 
-How the numbers were taken, in one sentence. Every number, with the run it came from, is in
-[docs/results.md](docs/results.md).
+Gauges pass a quality-control rule (KMA's own flags, physical bounds, isolated spikes), every
+PARDIG-minus-other difference has a 1,000-resample day-block bootstrap interval, and a perfect
+10 km map's floor (gauge against the mean of the other gauges in its cell) is 1.3x at 30 mm/h.
+Every number, with the run it came from, is in [docs/results.md](docs/results.md).
 
 ## Reproduce
 
-HARDWARE AND RUNTIME NEEDED.
+A CPU machine with about 3 GB of free memory and 10 GB of disk; no accelerator. Raw data is not
+in the repo (licences and size); the pulls cache it under `.cache/` and are resumable.
 
 ```bash
 git clone https://github.com/bzantium/korea-rain-maps && cd korea-rain-maps
-uv sync                                        # https://docs.astral.sh/uv/ ; workloads may need more (docs/guide.md)
-RUN_TAG=HARDWARE-DATE bash scripts/run_all.sh   # writes results/raw/$RUN_TAG and the tables
-uv run python analysis/plots.py                # figures in docs/figures/
+uv sync                                          # https://docs.astral.sh/uv/
+
+# 1. Maps (anonymous Google Cloud reads; minutes)
+uv run python pull/pardig.py --variant nrt       # 2021-2025, Korea box, hourly KST
+uv run python pull/pardig.py --variant lr        # 2021-2023, for E7
+uv run python pull/era5.py --years 2021,2022,2023,2024,2025
+# IMERG half-hourly from NASA GES DISC: needs an Earthdata login in ~/.netrc (a few hours)
+bash scripts/pull_imerg.sh
+
+# 2. Gauges: a free KMA API Hub key (apihub.kma.go.kr) with the awsh, kma_sfctm3 and stn_inf
+#    services; about 1.5 h, within one day's 20,000-call limit
+export KMA_APIHUB_KEY=...                        # or keep it in ~/.secrets as scripts/pull_kma.sh does
+bash scripts/pull_kma.sh
+
+# 3. River stage (keyless WAMIS) and two manual files, for E3 only:
+#    .cache/hydrobasins/hybas_as_lev12_v1c.shp  (HydroBASINS Asia level 12, hydrosheds.org)
+#    .cache/thresholds/wlobshmnt.csv            (data.go.kr 15172966, HRFCO flood stage levels)
+bash scripts/pull_wamis.sh
+
+# 4. Every table and figure (about 10 minutes)
+RUN_TAG=cpu-$(date +%F) bash scripts/run_all.sh  # results/raw/$RUN_TAG, results/*.tsv, docs/results.md
+uv run python analysis/plots.py                  # docs/figures/
+```
+
+The publishing delays (E4b) come from the servers' timestamps at the time they were taken
+(`scripts/sample_latency.sh`, `bench/e4b_delay.py`); a rerun measures today's delays, not the
+October to December 2026 window in the post.
+
+## Layout
+
+```
+pull/       one puller per source (PARDIG, IMERG, ERA5, KMA, WAMIS), cached in .cache/
+analysis/   readers and QC (data.py, kma_gauges.py), metrics, tables (summary.py), figures, cover
+bench/      one script per experiment (E0-E7), each writing results/raw/<RUN_TAG>/<name>.json
+docs/       results.md (every number), plan, brief, journal, review ledger
 ```
 
 ## Known issues
 
 See [docs/known_issues.md](docs/known_issues.md).
 
+## Development
+
+```bash
+uv run python -m pytest -n 2 tests/              # CPU tests: metrics, QC rule, pipeline on toy data
+bash scripts/check_secrets.sh                    # no keys or URLs with keys in tracked files
+```
+
 ## Acknowledgments
 
-PROGRAM AND CREDITS IN ONE OR TWO SENTENCES; PROJECTS THIS BUILDS ON; UPSTREAM PRS.
+Built on open data from Google DeepMind, NASA, ECMWF, the Korea Meteorological Administration and
+the Han River Flood Control Office. The ERA5 byte-range reader comes from the author's
+[landslide repo](https://github.com/bzantium/korea-landslide-hazard).
 
 ## References
 
 - [The blog post](https://bzantium.github.io/posts/korea-rain-maps/)
-- MAIN LIBRARIES AND THEIR DOCS; MODELS AND DATASETS (NOT IN THIS REPO, OWN LICENSES).
+- PARDIG: [paper](https://arxiv.org/abs/2611.13941) and [data guide](https://developers.google.com/weathernext/guides/pardig) (CC BY 4.0)
+- [IMERG V07](https://gpm.nasa.gov/data/imerg) (NASA GES DISC)
+- [ERA5](https://www.ecmwf.int/en/forecasts/dataset/ecmwf-reanalysis-v5), read from [ARCO-ERA5](https://github.com/google-research/arco-era5) (Copernicus licence)
+- Gauge data: 기상청 (Korea Meteorological Administration), [API Hub](https://apihub.kma.go.kr/), KOGL type 1
+- River stage: Han River Flood Control Office via [WAMIS](http://www.wamis.go.kr/); flood levels from [data.go.kr 15172966](https://www.data.go.kr/data/15172966/fileData.do)
+- [HydroBASINS](https://www.hydrosheds.org/products/hydrobasins) (Lehner and Grill 2013)
 
 ## License
 
-MIT
+MIT for the code. The data belongs to its providers under their own terms; this repo publishes
+only derived tables.
